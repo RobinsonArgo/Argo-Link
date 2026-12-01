@@ -7,28 +7,59 @@ tags:
 
 # How to Use
 
-| Say to Claude | What happens |
-| --- | --- |
-| *(open Claude Code)* | First open of the day: checks To Do, refreshes grades (if on), catches up the last session's note, sums up the day |
-| **/setup** | Interviews me and builds my classes, timeline and grades from my syllabi. Run it again any time a class changes |
-| **update my grades** | Pulls Canvas scores and recomputes what I need for my goal |
-| **run my AI comparisons** | AI attempts at work I've already handed in, then grades and comparisons, each emailed to me |
-| **process my lectures** | Transcribes new recordings and turns them into notes |
-| **update my usage** | Refreshes Claude Usage: how much Claude I've used, by day and session (type /usage in Claude Code for my plan's live limits) |
-| **/guide** *problem* (or "walk me through this") | Every step of a problem with the reasoning, the math folded so I can try first; I do the last step. Saved in `output/Study Guides/` |
-| **/photo** | Walks through the problems in the newest photo I AirDropped, step by step |
-| **/teach** *topic* | A lesson that finds what I know, plans, teaches and quizzes me, saved as a note |
+Everything Argo-Link does for you, and what to say to make it happen. You talk to Claude in **Claude Code** (the Argo-Link shortcut on your Desktop) and read and study in **Obsidian**. How to get around in Obsidian: [[Find Your Way]]. Every skill and command: [[Skills and Commands]].
 
-**In Obsidian:**
-- **Flashcards:** ask Claude to "make flashcards" for a topic, then run *Spaced Repetition: Review flashcards* from the command palette (Cmd/Ctrl+P). It schedules each card for when you're about to forget it.
-- **Search everything,** including PDFs: *Omnisearch* (Cmd/Ctrl+Shift+O).
+## Your first day
+1. Drop your syllabi (PDFs, Word files, screenshots) into `raw/Inbox`. See [[Start here]].
+2. Open Claude Code and type **/setup**. It asks a few questions, then builds a hub for each class, your [[Semester Timeline]], the dates in [[To Do]], your [[Grades]] and each class's AI policy.
+3. Connect your tools if `/setup` asks: Gmail, Calendar and Drive at claude.ai, and Claude in Chrome for Canvas (type `/chrome` and turn it on by default).
+4. In Obsidian, open 🏠 [[Home]]. Everything starts there.
+
+## What to say to Claude
+| Say | What happens | Where it ends up |
+| --- | --- | --- |
+| *(just open Claude Code)* | First session of the day: checks To Do, refreshes grades (if on), catches up the last session and its open items, sums up the day | [[To Do]] |
+| **/setup** | Builds or updates your classes from your syllabi. Run it again when a class changes | `wiki/Courses` |
+| **/guide** *problem* (or "walk me through this") | Every step of a problem with the reasoning, the math folded so you can try first. You do the last step | `output/Study Guides` |
+| **/photo** | Same as /guide, for the problems in the newest photo you AirDropped or saved | `output/Study Guides` |
+| **/teach** *topic* | A lesson that finds what you know, plans, teaches and quizzes you | `output/Lessons` |
+| **update my grades** | Reads your Canvas scores and recomputes what you need for your goal | [[Grades]] |
+| **process my lectures** | Moves in new recordings, transcribes them on your computer, writes notes into the right chapter with the numbers checked | your class notes |
+| **notes on** *a reading* | An in-depth reading note: section by section, key figures and terms, passages worth marking | your class notes |
+| **make flashcards for** *topic* | Flashcards you review with Spaced Repetition | a study guide |
+| **run my AI comparisons** | After you hand work in: the AI's own attempt, then your grade vs. the AI's, emailed to you | [[AI Comparisons]] |
+| **/todo** | Runs the morning check again any time | [[To Do]] |
+| **update my usage** | How much Claude you've used, by day and session | [[Claude Usage]] |
+| "where are my notes on…?", "what's due Friday?" | Claude searches the vault and answers with links | — |
+
+## What runs by itself
+- **7:00am** (if you turned on the daily job): To Do rolls to today, unfinished work carries over, and new email and Canvas deadlines are added.
+- **First Claude session each day:** the opening routine above.
+- **After every Claude reply:**
+  - the vault's index rebuilds;
+  - the **self-connect check** makes sure every new note links to related notes and they link back. If something is one-way, Claude fixes it before finishing;
+  - a guard stops edits to your original sources and to Obsidian's settings while Obsidian is open.
+
+## How your notes stay connected
+Claude links every new note to its class and the ideas it uses, and links back from those notes, without being asked. Ideas that show up in two classes get their own note in `wiki/Concepts`. Follow links to move around. The **Backlinks** panel shows what links to the note you're on.
+
+## In Obsidian
+- **Flashcards:** run *Spaced Repetition: Review flashcards* from the command palette (Cmd/Ctrl+P). It schedules each card for when you're about to forget it.
+- **Search everything,** including PDFs: Omnisearch (Cmd/Ctrl+Shift+O). **Open any note:** Cmd/Ctrl+O.
 - **Math:** LaTeX Suite turns quick typing into math (`$x^2$`). **Drawings:** *Excalidraw: Create new drawing*. **Tables:** press Tab inside a table to line it up.
 
-**Runs by itself:** the 7am To Do job (if installed), the opening routine, and the index rebuilding after each Claude turn.
+## Academic integrity
+Every skill follows each class's AI policy from your syllabus (the table in `CLAUDE.md`). Where a class bans AI, Claude only tells you where things are. AI comparisons start only after you've handed your own work in. Following your school's rules is up to you.
 
-**Usage limits:** Claude may stop partway through a big task when the plan's limit is reached. Finished work is saved; say **"continue"** later.
+## When you hit your usage limit
+Claude may stop partway through a big task. Nothing breaks, and finished work is saved. Say **"continue"** later. Type `/usage` in Claude Code to see your plan's live limits.
 
-**Checks I can run:** `python3 .claude/scripts/vault_links.py` (one-way links on new notes) and `python3 .claude/scripts/vault_index.py --lint` (broken links). On Windows, Claude runs these with `uv run --no-project --python 3.12 python`.
+## If something goes wrong
+- The Setup Guide in the Argo-Link download has a fixes table.
+- Can't reach Canvas: make sure Chrome is open and the Claude extension is signed in, then type `/chrome`.
+- Still stuck: report a problem at github.com/RobinsonArgo/Argo-Link (Issues). Never paste passwords or keys.
+
+**Checks you can run:** `python3 .claude/scripts/vault_links.py` (one-way links on new notes) and `python3 .claude/scripts/vault_index.py --lint` (broken links). On Windows, Claude runs these with `uv run --no-project --python 3.12 python`.
 
 ## Related
 [[Home]] · [[Find Your Way]] · [[Skills and Commands]] · [[About Me]] · [[Claude Sessions]] · [[Start here]]

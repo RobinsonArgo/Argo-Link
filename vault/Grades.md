@@ -15,4 +15,4 @@ tags:
 Each class's weights and what's left go below, one section per class (added by `/setup`).
 
 ## Related
-[[Semester Timeline]] · [[To Do]] · [[AI Comparisons]] · [[Home]]
+[[Semester Timeline]] · [[To Do]] · [[AI Comparisons]] · [[Home]] · [[How to Use]] ("update my grades")

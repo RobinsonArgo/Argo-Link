@@ -72,6 +72,18 @@ check("usage tracker writes its note", "# Claude Usage" in usage and "Wrote Clau
 check("no Windows-incompatible date formats in scripts", not any("%-" in l and "Windows can't" not in l for f in H.glob("*.py") for l in f.read_text(encoding="utf-8").splitlines()))
 if shutil.which("zsh"):
     check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
+import time as _t
+_t.sleep(1.1)  # so the new note is newer than the index
+(V / "wiki/Concepts/Momentum.md").write_text("---\ntype: concept\n---\n# Momentum\nMass times velocity. Used in [[PHYS 101]].\n", encoding="utf-8")
+out = run(H / "vault_hooks.py", "reindex", stdin="{}")
+check("self-connect hook sends Claude back for a one-way link", '"decision": "block"' in out and "Momentum" in out, out[-300:])
+out = run(H / "vault_hooks.py", "reindex", stdin=json.dumps({"stop_hook_active": True}))
+check("self-connect hook never blocks twice in a row", out.strip() == "", out[-200:])
+_t.sleep(1.1)
+p101 = V / "wiki/Courses/PHYS 101.md"
+p101.write_text(p101.read_text(encoding="utf-8") + "\nAlso: [[Momentum]].\n", encoding="utf-8")
+out = run(H / "vault_hooks.py", "reindex", stdin="{}")
+check("self-connect hook is quiet once everything links both ways", out.strip() == "", out[-300:])
 bm = json.loads((KIT / "obsidian-config/bookmarks.json").read_text(encoding="utf-8"))
 def bm_paths(items):
     for i in items:

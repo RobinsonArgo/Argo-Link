@@ -36,7 +36,7 @@ Everything Claude can do in this vault, and how to start it. Type a slash comman
 ## Runs by itself
 - **First Claude Code session each day:** checks To Do, refreshes grades (if on), catches up the last session's note and its open items, and sums up the day.
 - **7am job** (if installed): rolls To Do forward, carries over unfinished work, and adds email and Canvas items.
-- **After every Claude reply:** rebuilds the vault index. The guard stops edits to your original sources.
+- **After every Claude reply:** rebuilds the vault index, and the **self-connect check** sends Claude back to add any missing links, so every new note links both ways. The guard stops edits to your original sources.
 
 ## Useful Claude Code commands
 | Type | For |

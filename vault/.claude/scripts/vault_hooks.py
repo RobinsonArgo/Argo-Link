@@ -1,7 +1,7 @@
 """Claude Code hooks for an Argo-Link vault. Set up in the vault's .claude/settings.json.
 
     vault_hooks.py guard     # PreToolUse: blocks edits the vault's rules forbid
-    vault_hooks.py reindex   # Stop: rebuilds wiki/Index.md if any note changed
+    vault_hooks.py reindex   # Stop: rebuilds wiki/Index.md if any note changed, then the self-connect check
     vault_hooks.py open      # SessionStart: the first session each day runs the opening routine
 
 The vault is found from this file's location (<vault>/.claude/scripts/), so the
@@ -95,8 +95,25 @@ def notes_changed():
 
 
 def reindex():
-    if notes_changed():
-        subprocess.run([sys.executable, str(HERE / "vault_index.py")], capture_output=True)
+    """Stop hook: rebuild the index if notes changed, then make sure today's new notes link both ways.
+    If any don't, send Claude back to add the missing links (once per reply, so it can't loop)."""
+    try:
+        event = json.load(sys.stdin)
+    except ValueError:
+        event = {}
+    if not notes_changed():
+        return
+    subprocess.run([sys.executable, str(HERE / "vault_index.py")], capture_output=True)
+    if event.get("stop_hook_active"):
+        return
+    out = subprocess.run([sys.executable, str(HERE / "vault_links.py"), "1"],
+                         capture_output=True, text=True, encoding="utf-8").stdout
+    m = re.search(r": (\d+) one-way link", out)
+    if m and int(m.group(1)) > 0:
+        print(json.dumps({"decision": "block", "reason":
+            "Self-connect check: some notes added today link to notes that don't link back. Add a link back "
+            "in each listed note (in its Connects to, Linked from or Related section; never inside My notes or "
+            "a %% script block %%), then finish your reply. Checker output:\n" + out.strip()[-3000:]}))
 
 
 def say(context):
