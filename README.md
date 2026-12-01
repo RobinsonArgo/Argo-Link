@@ -54,3 +54,6 @@ Check the table at the end of the [Setup Guide](docs/Setup%20Guide.md#if-somethi
 
 ## Academic integrity
 `/setup` records each class's AI policy word for word, and Claude follows it: no help on work a class bans AI for, and AI comparisons only after you've handed your own work in. You're responsible for following your school's rules.
+
+## License
+Free for personal, school and other noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can't sell it or use it in a paid product or service without permission. To ask about commercial use, [open an issue](https://github.com/RobinsonArgo/Argo-Link/issues).
