@@ -1,0 +1,63 @@
+---
+type: reference
+tags:
+  - reference
+  - setup
+---
+
+# Find Your Way
+
+How to get around this vault in Obsidian. Everything you need daily is in the **Bookmarks** list. Open it from the bookmark icon at the top of the left sidebar.
+
+## Your bookmarks
+| Bookmark | Open it when you want to... |
+| --- | --- |
+| 🏠 **Home** | see everything at a glance. It opens by itself when Obsidian starts |
+| 🧭 **Find Your Way** | remember how to get around (this note) |
+| ✅ **To Do** | know what to do today and this week |
+| 📊 **Grades** | see where each class stands and what you need |
+| 📖 **How to Use** | remember what to say to Claude |
+| 📂 **Folders** | jump to where things are kept: Inbox, Classes, Study Guides, Lessons, AI Comparisons |
+
+## A normal day
+1. **Open Claude Code** with the Argo-Link shortcut on your Desktop. The first time each day it updates To Do and gives you a short summary.
+2. In Obsidian, open ✅ **To Do**. Each task links to the class or reading it's about. Click the link to go there.
+3. In a **class hub** (📂 Folders → Classes), find the syllabus summary, the schedule, chapter or reading notes, and study guides for that class.
+4. Check off tasks in To Do as you finish them (click the box). Tomorrow's run moves what's done and carries over what isn't.
+
+## Where things live
+| Folder | What's in it | You... |
+| --- | --- | --- |
+| `raw/Inbox` | New stuff: syllabi, handouts, photos | **drop files here**, then ask Claude to file them |
+| `raw/Sources` | The original documents and lecture transcripts | read them, but don't edit (Claude won't either) |
+| `raw/Attachments` | Assignment PDFs linked from To Do | open them from the task |
+| `wiki/Courses` | One hub note per class | start here for anything about a class |
+| `wiki/Concepts` | Ideas that show up in more than one class | follow links into them |
+| `wiki/Planning` | Degree plan, schedules, applications | plan ahead |
+| `output/Study Guides` | Study guides and `/guide` walkthroughs | study from them |
+| `output/Lessons` | `/teach` lessons | review a lesson |
+| `output/AI Comparisons` | The AI's attempts at work you've handed in, vs your grade | see where AI helps or doesn't |
+| `output/Claude Sessions` | A note for each chat with Claude | look back at what was done |
+
+**Rule of thumb:** `raw` holds what you were given, `wiki` holds what you know, and `output` holds what was made for you.
+
+## Moving around in Obsidian
+| To... | Do this |
+| --- | --- |
+| Open any note by name | **Cmd+O** (Mac) / **Ctrl+O** (Windows), then type part of the name |
+| Search inside every note and PDF | **Cmd+Shift+O** / **Ctrl+Shift+O** (Omnisearch) |
+| Run any command | **Cmd+P** / **Ctrl+P** (command palette) |
+| Follow a link | click it. **Cmd+click** / **Ctrl+click** opens it in a new tab |
+| Go back to the last note | **Cmd+Option+←** / **Ctrl+Alt+←**, or the ← arrow at the top left |
+| See what links *to* this note | the **Backlinks** panel in the right sidebar |
+| See how notes connect | **Graph view** (left sidebar, or "Open graph view" from the command palette) |
+| Open a folded box (hints, worked steps, answers) | click its title |
+| Add a note to Bookmarks | right-click its tab → **Bookmark**, or "Bookmark…" in the command palette |
+
+**Links are the map.** Every note links to its class and related ideas, and those notes link back. If you're lost, open the class hub or 🏠 Home and click your way in.
+
+## Asking Claude instead
+You can always just ask, in Claude Code: "where are my notes on chapter 3?", "what's due Friday?", "open my biology study guide". Claude reads the vault's index first, so it can find anything.
+
+## Related
+[[Home]] · [[How to Use]] · [[To Do]] · [[Start here]]

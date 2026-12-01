@@ -7,6 +7,7 @@ tags:
 # Home
 
 - 📥 [[Start here]]: new to this vault? Drop your syllabi in `raw/Inbox`, then type /setup
+- 🧭 [[Find Your Way]]: how to get around this vault in Obsidian
 - ✅ [[To Do]]: today and this week
 - 📅 [[Semester Timeline]]: everything in date order
 - 📊 [[Grades]]: where each class stands and what's needed

@@ -7,7 +7,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 ## Layout
 | Where | What | Who changes it |
 | --- | --- | --- |
-| Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use | Both |
+| Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use, Find Your Way (navigation guide, bookmarked) | Both |
 | `raw/Inbox` | New material: syllabi, handouts, photos | The student adds; Claude files it into `raw/Sources` after reading it, when asked |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |

@@ -30,4 +30,4 @@ tags:
 **Checks I can run:** `python3 .claude/scripts/vault_links.py` (one-way links on new notes) and `python3 .claude/scripts/vault_index.py --lint` (broken links). On Windows, Claude runs these with `uv run --no-project --python 3.12 python`.
 
 ## Related
-[[Home]] · [[About Me]] · [[Claude Sessions]] · [[Start here]]
+[[Home]] · [[Find Your Way]] · [[About Me]] · [[Claude Sessions]] · [[Start here]]

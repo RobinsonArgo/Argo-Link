@@ -8,6 +8,12 @@
     },
     {
       "type": "file",
+      "ctime": 1796000000004,
+      "path": "Find Your Way.md",
+      "title": "🧭 Find Your Way"
+    },
+    {
+      "type": "file",
       "ctime": 1796000000001,
       "path": "To Do.md",
       "title": "✅ To Do"
@@ -23,6 +29,43 @@
       "ctime": 1796000000003,
       "path": "How to Use.md",
       "title": "📖 How to Use"
+    },
+    {
+      "type": "group",
+      "ctime": 1796000000005,
+      "title": "📂 Folders",
+      "items": [
+        {
+          "type": "folder",
+          "ctime": 1796000000006,
+          "path": "raw/Inbox",
+          "title": "📥 Inbox (drop files here)"
+        },
+        {
+          "type": "folder",
+          "ctime": 1796000000007,
+          "path": "wiki/Courses",
+          "title": "🎓 Classes"
+        },
+        {
+          "type": "folder",
+          "ctime": 1796000000008,
+          "path": "output/Study Guides",
+          "title": "📝 Study Guides and walkthroughs"
+        },
+        {
+          "type": "folder",
+          "ctime": 1796000000009,
+          "path": "output/Lessons",
+          "title": "👩‍🏫 Lessons"
+        },
+        {
+          "type": "folder",
+          "ctime": 1796000000010,
+          "path": "output/AI Comparisons",
+          "title": "🤖 AI Comparisons"
+        }
+      ]
     }
   ]
 }
