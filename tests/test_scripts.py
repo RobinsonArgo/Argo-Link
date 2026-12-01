@@ -78,5 +78,9 @@ def bm_paths(items):
         yield from bm_paths(i.get("items", [])) if i["type"] == "group" else [i["path"]]
 missing = [p for p in bm_paths(bm["items"]) if not (KIT / p).exists()]
 check("every Obsidian bookmark points at a real note or folder", not missing, str(missing))
+import re as _re2
+named = set(_re2.findall(r"\*\*/([a-z]+)\*\*", (KIT / "Skills and Commands.md").read_text(encoding="utf-8")))
+have = {p.parent.name for p in (KIT / ".claude/skills").glob("*/SKILL.md")} | {p.stem for p in (KIT / ".claude/commands").glob("*.md")}
+check("every skill and command in Skills and Commands exists", named and named <= have, str(named - have))
 print("\nALL PASS" if ok else "\nSOME FAILED")
 sys.exit(0 if ok else 1)

@@ -17,6 +17,7 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | ✅ **To Do** | know what to do today and this week |
 | 📊 **Grades** | see where each class stands and what you need |
 | 📖 **How to Use** | remember what to say to Claude |
+| 🧰 **Skills and Commands** | see every skill and command and what each does |
 | 📂 **Folders** | jump to where things are kept: Inbox, Classes, Study Guides, Lessons, AI Comparisons |
 
 ## A normal day
@@ -60,4 +61,4 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 You can always just ask, in Claude Code: "where are my notes on chapter 3?", "what's due Friday?", "open my biology study guide". Claude reads the vault's index first, so it can find anything.
 
 ## Related
-[[Home]] · [[How to Use]] · [[To Do]] · [[Start here]]
+[[Home]] · [[How to Use]] · [[Skills and Commands]] · [[To Do]] · [[Start here]]

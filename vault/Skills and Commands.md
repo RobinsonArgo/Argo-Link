@@ -1,0 +1,52 @@
+---
+type: reference
+tags:
+  - reference
+  - setup
+---
+
+# Skills and Commands
+
+Everything Claude can do in this vault, and how to start it. Type a slash command (like `/guide`) in Claude Code, or just say the phrase. Claude also picks the right skill on its own when your request fits one.
+
+## Skills (built into this vault)
+| Skill | What it does | Start it with | Saves to |
+| --- | --- | --- | --- |
+| **/setup** | Interviews you, reads your syllabi, and builds your class hubs, Semester Timeline, To Do dates, Grades and each class's AI policy. Run it again when a class changes | `/setup` | `wiki/Courses`, main folder |
+| **/teach** | A lesson: finds what you already know, plans a path, teaches with quizzes and by-hand problems, and ends when you can do it alone | `/teach <topic>`, "teach me…" | `output/Lessons` |
+| **/guide** | A step-by-step walkthrough of one problem: what it asks, the plan, every step with why it works (worked math folded so you can try first). **You do the last step.** Graded homework gets a similar practice problem instead, and work your class bans AI for is refused | `/guide`, "walk me through this" | `output/Study Guides/<class>` |
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| **/photo** | Takes the newest photo you AirDropped or saved (a worksheet, a textbook page) and walks through its problems the `/guide` way. Circle the ones you want |
+| **/todo** | Checks that today's To Do is complete and gives the day's summary, the same as the first Claude Code session of the day |
+
+## Things to say (workflows)
+| Say | What happens |
+| --- | --- |
+| **update my grades** | Reads your Canvas scores and recomputes where each class stands and what you need |
+| **run my AI comparisons** | After you've handed work in: the AI's own attempt, then your grade vs. the AI's, emailed to you |
+| **process my lectures** | Moves new recordings in, transcribes them on your computer, and writes notes into the right chapter or class, with numbers checked |
+| **make flashcards for…** | Flashcards for the Spaced Repetition plugin |
+| **notes on <reading>** | An in-depth reading note: summary section by section, key figures and terms, passages worth marking |
+| **update my usage** | Refreshes Claude Usage |
+| **continue** | Picks up where Claude stopped (for example after a usage limit) |
+
+## Runs by itself
+- **First Claude Code session each day:** checks To Do, refreshes grades (if on), catches up the last session's note and its open items, and sums up the day.
+- **7am job** (if installed): rolls To Do forward, carries over unfinished work, and adds email and Canvas items.
+- **After every Claude reply:** rebuilds the vault index. The guard stops edits to your original sources.
+
+## Useful Claude Code commands
+| Type | For |
+| --- | --- |
+| `/usage` | Your plan's live usage limits |
+| `/chrome` | Connect Claude to Chrome (needed for Canvas). Choose to turn it on by default |
+| `/mcp` | See which tools (Gmail, Calendar, Drive, Playwright…) are connected |
+| `/exit` | End the session; its note is already saved |
+
+Every skill follows each class's AI policy from your syllabus (the table in `CLAUDE.md`). Where a class bans AI, Claude only tells you where things are.
+
+## Related
+[[Home]] · [[How to Use]] · [[Find Your Way]]

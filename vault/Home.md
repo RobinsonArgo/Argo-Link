@@ -12,6 +12,7 @@ tags:
 - 📅 [[Semester Timeline]]: everything in date order
 - 📊 [[Grades]]: where each class stands and what's needed
 - 📖 [[How to Use]]: what to say to Claude
+- 🧰 [[Skills and Commands]]: every skill and command, and what each does
 - 🤖 [[AI Comparisons]]: the AI's attempt at work I've handed in, vs my grade
 - 🗂️ [[Claude Sessions]]: what each Claude session did
 - 📈 [[Claude Usage]]: how much Claude I've used

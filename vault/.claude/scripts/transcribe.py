@@ -57,6 +57,16 @@ def guess_class(when: dt.datetime) -> str:
     return "Lecture"
 
 
+def duration(path: Path) -> float:
+    """Length in seconds from the file's header (no decoding); 0 if it can't be read."""
+    try:
+        import av
+        with av.open(str(path)) as f:
+            return (f.duration or 0) / 1_000_000
+    except Exception:
+        return 0.0
+
+
 def stamp(seconds: float) -> str:
     return str(dt.timedelta(seconds=int(seconds)))
 
@@ -73,6 +83,11 @@ def main() -> None:
         todo += [p for p in VOICE_MEMOS.glob("*.m4a")
                  if start_time(p) >= since and guess_class(start_time(p)) != "Lecture"]
     todo = sorted(p for p in todo if p.name not in done)
+    # A Voice Memo that was also AirDropped or copied into the recordings folder is the same audio
+    # under another name: skip the memo when a recordings-folder file has the same length.
+    folder_lengths = [duration(p) for p in RECORDINGS.iterdir() if p.suffix.lower() in EXTS]
+    todo = [p for p in todo if p.parent == RECORDINGS
+            or not any(abs(duration(p) - d) < 1.5 for d in folder_lengths if d)]
     if not todo:
         print(f"No new recordings in {RECORDINGS}" + (" or Voice Memos" if memos_from else ""))
         return

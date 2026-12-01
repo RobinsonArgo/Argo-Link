@@ -7,7 +7,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 ## Layout
 | Where | What | Who changes it |
 | --- | --- | --- |
-| Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use, Find Your Way (navigation guide, bookmarked) | Both |
+| Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use, Find Your Way (navigation guide), Skills and Commands (every skill and command; update it when adding one) | Both |
 | `raw/Inbox` | New material: syllabi, handouts, photos | The student adds; Claude files it into `raw/Sources` after reading it, when asked |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |
@@ -43,6 +43,7 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 **Run my AI comparisons** (only if `About Me.md` turns them on): work through `output/AI Comparisons/Queue.md`.
 - **Waiting:** open the assignment on Canvas and confirm it's submitted (or was on paper and is checked off in To Do). If it isn't, leave it: the AI never starts before the student has handed in their own work. Save the prompt, write a complete solution without looking at the student's work or grade, and save it as `output/AI Comparisons/<class>/<assignment>.md` (frontmatter `course`, `assignment`, `submitted`, `ai_made`, `grade: pending`). Email it to the student's own address from `About Me.md` (and nobody else), labeled "AI Comparisons". Move the line to **Waiting for grade**.
 - **Waiting for grade:** once Canvas shows a grade, add "## My grade" and "## Comparison" (where the AI would have gained or lost points), reply in the same email thread, and move the line to **Graded**.
+- If the work depends on something the AI can't have (lab measurements, an in-class activity, a personal reflection), do every part that doesn't, say clearly what's missing, and note in "## Comparison" which points can't be compared.
 - Never stage, upload or submit anything on Canvas for these.
 
 **Reading notes** (when the student asks for notes on an assigned reading, or a class has assigned readings to prepare for): one note per reading, from `templates/Reading.md`, filed under the class in `wiki/`. Make them in depth, so the note can stand in for rereading before an exam:
@@ -53,7 +54,13 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - Check facts and citations against the text (the student's copy in `raw/Sources`, or a reliable edition online); mark a citation "approx." if unsure, and never invent a quote.
 - These are study aids. Never write journal entries, essay theses or brainstorming for an assignment that bans AI.
 
-**Process my lectures:** run `uv run .claude/scripts/transcribe.py`, then turn each new transcript in `raw/Sources/Lectures` into notes in the class's hub, with concepts linked.
+**Process my lectures:**
+- If the student AirDropped or downloaded a recording, move new audio files (`.m4a`, `.mp3`, `.wav`, `.mp4`, `.mov`) from the Downloads folder into the recordings folder in `.claude/scripts/config.json` first.
+- Run `uv run .claude/scripts/transcribe.py`. It skips iPhone Voice Memos that are copies of a file already in the recordings folder.
+- Read each new transcript in `raw/Sources/Lectures`. Work out the topic from what was taught (it may not match the schedule).
+- Write notes into the matching chapter or topic note (or the class hub), linked to the transcript: definitions, derivations, worked examples, and what's coming next class.
+- Recompute every number and example. Fix obvious mishearings (names, units, equations), and say where you corrected the recording.
+- Pull out announcements (deadlines, exam changes, office hours) and check them against Canvas or email before telling the student. If they don't match, say so and go by the official one.
 
 **Lint** (when asked): run `python3 .claude/scripts/vault_index.py --lint` and fix broken links and orphans.
 

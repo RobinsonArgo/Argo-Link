@@ -41,6 +41,8 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | `/setup` | Reads your syllabi and builds your classes, timeline, To Do dates and grades |
 | `/teach` | Lessons that find what you know, plan a path and quiz you, saved as notes |
 | `/guide` | Step-by-step walkthroughs of a problem, leaving the last step for you (follows each class's AI policy) |
+| `/photo`, `/todo` | Walk through the problems in a photo you AirDropped; run the morning To Do check on demand |
+| Skills and Commands, Find Your Way | Notes in the vault (bookmarked in Obsidian) listing every skill and command, and how to get around |
 | Opening routine | First Claude session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
 | Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |

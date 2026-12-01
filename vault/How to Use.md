@@ -16,6 +16,7 @@ tags:
 | **process my lectures** | Transcribes new recordings and turns them into notes |
 | **update my usage** | Refreshes Claude Usage: how much Claude I've used, by day and session (type /usage in Claude Code for my plan's live limits) |
 | **/guide** *problem* (or "walk me through this") | Every step of a problem with the reasoning, the math folded so I can try first; I do the last step. Saved in `output/Study Guides/` |
+| **/photo** | Walks through the problems in the newest photo I AirDropped, step by step |
 | **/teach** *topic* | A lesson that finds what I know, plans, teaches and quizzes me, saved as a note |
 
 **In Obsidian:**
@@ -30,4 +31,4 @@ tags:
 **Checks I can run:** `python3 .claude/scripts/vault_links.py` (one-way links on new notes) and `python3 .claude/scripts/vault_index.py --lint` (broken links). On Windows, Claude runs these with `uv run --no-project --python 3.12 python`.
 
 ## Related
-[[Home]] · [[Find Your Way]] · [[About Me]] · [[Claude Sessions]] · [[Start here]]
+[[Home]] · [[Find Your Way]] · [[Skills and Commands]] · [[About Me]] · [[Claude Sessions]] · [[Start here]]
