@@ -16,12 +16,14 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install uv (Windows vaults run their scripts through it)
         if: runner.os == 'Windows'
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false  # nothing to cache: the kit has no lockfile
       - name: Run the kit's tests
         run: python tests/run_all.py
