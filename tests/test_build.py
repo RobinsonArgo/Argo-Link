@@ -1,4 +1,8 @@
 """Builds both downloads into a scratch copy of the kit and checks each has only its own system's files."""
+import sys
+if sys.platform != "darwin":
+    print("SKIP: Mac build test (runs on macOS only)")
+    sys.exit(0)
 import shutil
 import subprocess
 import sys

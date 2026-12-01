@@ -1,4 +1,8 @@
 """Step 5 test: run install.sh in a sandbox home, twice (fresh install, then update)."""
+import sys
+if sys.platform != "darwin":
+    print("SKIP: Mac installer test (runs on macOS only)")
+    sys.exit(0)
 import json
 import sys
 import os
@@ -14,7 +18,11 @@ shutil.rmtree(SB, ignore_errors=True)
 SB.mkdir()
 V = SB / "Argo-Link"
 env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
-           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n")
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n")
+# A stand-in for Claude Code, so a machine without it (like CI) never downloads the real one.
+(SB / ".local/bin").mkdir(parents=True)
+(SB / ".local/bin/claude").write_text("#!/bin/sh\n")
+(SB / ".local/bin/claude").chmod(0o755)
 ok = True
 
 

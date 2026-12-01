@@ -1,0 +1,27 @@
+# Runs Argo-Link's tests on a real Mac and a real Windows PC on every push and pull request.
+# The tests use sandbox folders: nothing is scheduled and Claude Code / Obsidian are never downloaded.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv (Windows vaults run their scripts through it)
+        if: runner.os == 'Windows'
+        uses: astral-sh/setup-uv@v5
+      - name: Run the kit's tests
+        run: python tests/run_all.py

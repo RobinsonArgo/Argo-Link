@@ -70,6 +70,7 @@ out = run(H / "claude_usage.py")
 usage = (V / "Claude Usage.md").read_text(encoding="utf-8")
 check("usage tracker writes its note", "# Claude Usage" in usage and "Wrote Claude Usage.md" in out, out[-200:])
 check("no Windows-incompatible date formats in scripts", not any("%-" in l and "Windows can't" not in l for f in H.glob("*.py") for l in f.read_text(encoding="utf-8").splitlines()))
-check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
+if shutil.which("zsh"):
+    check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
 print("\nALL PASS" if ok else "\nSOME FAILED")
 sys.exit(0 if ok else 1)
