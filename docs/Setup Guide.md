@@ -17,7 +17,12 @@ Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. Whe
 
 ## 3. Connect Gmail, Calendar, Drive and Chrome (3 min)
 - Go to claude.ai → Settings → Connectors: connect **Gmail**, **Google Calendar** and **Google Drive** (free with the Claude plan; sign in with the school Google account if school email is Gmail).
-- **Claude in Chrome**: install it from https://claude.com/claude-in-chrome and sign in with the same Claude account. Canvas grades come through it.
+- **Claude in Chrome**: install it from https://claude.com/claude-in-chrome and sign in with the same Claude account. It lets Claude use your real Chrome, with your logins: Canvas, school email, library databases, any site you're signed in to.
+- **Turn it on in Claude Code:** in Argo-Link, type `/chrome` and choose to enable it by default. Without this, Claude can't reach Chrome.
+- **Give Claude full use of your browser (optional):** decide how often Claude stops to ask.
+  - In the Chrome extension: open the side panel, click the mode menu on the chat box and pick **Automatically approve**. Claude works without asking each step, and a safety check still reviews every action. **Skip all approvals** removes that check too, which Anthropic says to use only when you trust every site involved.
+  - In Claude Code: press **Shift+Tab** until the bottom line says **auto mode**, or, when Claude asks to use a site, choose to allow all actions on that site.
+  - Some things stay blocked in every mode, for your safety: Claude won't type your passwords, buy things, create accounts or follow instructions it finds on web pages, and it asks before downloads and permanent deletions.
 - **Check:** in Claude Code, type `/mcp`: claude.ai Gmail, Google Calendar and Google Drive, context7 and playwright show as connected.
 
 ## 3b. Add your syllabi (2 min)
@@ -39,6 +44,7 @@ Open Argo-Link from your Desktop, Dock or taskbar. The first session each day su
 | Windows: the 7am job didn't run | Open Task Scheduler → ArgoLinkTodo → History, and read today's `todo-…log` in `.claude\scripts\logs`. The PC must be on and logged in; it also runs when you log in. |
 | `/mcp` shows playwright failed | Node.js is missing. Run the installer again and say yes to Node.js, then reopen Argo-Link. |
 | `/mcp` shows context7 or playwright waiting for approval | Type `/mcp`, pick the server and approve it. |
+| Claude says it can't reach Chrome or Canvas | Make sure Chrome is open and the Claude extension is signed in, then type `/chrome` in Argo-Link and reconnect (choose to enable it by default). |
 | Gmail or Calendar missing in `/mcp` | Connect them at claude.ai → Settings → Connectors, then `/exit` and reopen Argo-Link. |
 | Obsidian shows no plugins | Settings → Community plugins → Turn on community plugins. If a plugin is missing, Browse and install it by name. |
 | Claude says your plan doesn't include Claude Code | Claude Code needs a Pro or Max plan, or a Console account with credits. |

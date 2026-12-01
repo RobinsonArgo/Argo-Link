@@ -15,7 +15,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | `wiki/Concepts` | One note per idea that shows up in more than one place | Claude |
 | `wiki/Planning` | Degree, schedule, applications | Claude |
 | `output/` | Study guides, lessons, session notes, AI comparisons | Claude |
-| `templates/` | Course, Concept and Session note templates | Leave alone |
+| `templates/` | Course, Concept, Reading and Session note templates | Leave alone |
 
 **The test for a new note:** is it source material (`raw`), lasting knowledge (`wiki`), or something made for a specific use (`output`)?
 
@@ -23,7 +23,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | Tool | Use it for |
 | --- | --- |
 | Gmail, Google Calendar, Google Drive (claude.ai connectors) | Class emails, events and deadlines, files shared in Drive. Read-only unless the student asks for an email to themselves |
-| Claude in Chrome | Sites the student is logged in to, like Canvas. Never type a password |
+| Claude in Chrome | Any site the student is signed in to in Chrome: Canvas, school email and portals, library databases, research. Use it whenever a task needs their logins. Never type a password, and leave purchases, account creation and permission changes to the student |
 | Playwright (`.mcp.json`) | Public web pages in Claude's own browser. Use Claude in Chrome instead for anything that needs a login |
 | Context7 (`.mcp.json`) | Current docs for programming libraries, for coding classes |
 
@@ -44,6 +44,14 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - **Waiting:** open the assignment on Canvas and confirm it's submitted (or was on paper and is checked off in To Do). If it isn't, leave it: the AI never starts before the student has handed in their own work. Save the prompt, write a complete solution without looking at the student's work or grade, and save it as `output/AI Comparisons/<class>/<assignment>.md` (frontmatter `course`, `assignment`, `submitted`, `ai_made`, `grade: pending`). Email it to the student's own address from `About Me.md` (and nobody else), labeled "AI Comparisons". Move the line to **Waiting for grade**.
 - **Waiting for grade:** once Canvas shows a grade, add "## My grade" and "## Comparison" (where the AI would have gained or lost points), reply in the same email thread, and move the line to **Graded**.
 - Never stage, upload or submit anything on Canvas for these.
+
+**Reading notes** (when the student asks for notes on an assigned reading, or a class has assigned readings to prepare for): one note per reading, from `templates/Reading.md`, filed under the class in `wiki/`. Make them in depth, so the note can stand in for rereading before an exam:
+- **In brief:** 3–5 sentences on what the reading is about and why it matters in the whole work.
+- **What happens:** section by section (each book, chapter or part of the argument), in order, with several bullets per section covering every major event or step: who does what and why, or the claim, the reasons, the objections and the replies. Cite each point (book and line, page, or section numbers). About 600–1,200 words for a typical class reading.
+- **Key figures:** who matters here, what they want, and how they change. **Key terms and ideas:** terms as the text uses them (original-language words where the class uses them).
+- **Passages worth marking:** citation plus one line on why it matters. **Connects to:** earlier readings that share a theme, linked both ways.
+- Check facts and citations against the text (the student's copy in `raw/Sources`, or a reliable edition online); mark a citation "approx." if unsure, and never invent a quote.
+- These are study aids. Never write journal entries, essay theses or brainstorming for an assignment that bans AI.
 
 **Process my lectures:** run `uv run .claude/scripts/transcribe.py`, then turn each new transcript in `raw/Sources/Lectures` into notes in the class's hub, with concepts linked.
 
