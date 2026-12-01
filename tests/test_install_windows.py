@@ -35,6 +35,13 @@ def install():
                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
+# PowerShell scripts parse cleanly (a typo would otherwise only show up on a student's PC at 7am).
+for ps1 in [KIT / "install.ps1", KIT / "bootstrap.ps1", KIT / "vault/.claude/scripts/run_todo.ps1"]:
+    cmd = ("$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('%s',[ref]$null,[ref]$e); "
+           "if ($e) { $e | ForEach-Object { $_.Message }; exit 1 }" % str(ps1).replace("'", "''"))
+    pr = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
+    check(f"{ps1.name} parses", pr.returncode == 0, pr.stdout[-300:] + pr.stderr[-300:])
+
 r = install()
 check("fresh install exits 0", r.returncode == 0, r.stdout[-600:] + r.stderr[-600:])
 check("vault notes copied", (V / "Home.md").exists() and (V / "CLAUDE.md").exists() and (V / "templates/Reading.md").exists())

@@ -20,7 +20,22 @@ until curl -s --max-time 5 -o /dev/null https://api.anthropic.com || (( SECONDS 
 PROMPT="Today is $(date '+%A, %B %-d, %Y') ($DAY).
 
 $(cat "$SCRIPTS/todo-prompt.md")"
+# Calendar and Gmail (claude.ai connectors) can take a while to connect after the Mac wakes, and a run
+# started too early can't use them (TOOLS_MISSING). Before each try, wait up to 10 min until every connected
+# claude.ai Gmail/Calendar connector reports Connected. Connectors that were never set up don't hold it up.
+connectors_ready() {
+  local out
+  out=$(perl -e 'alarm shift; exec @ARGV' 60 claude mcp list 2>/dev/null | grep -E "^claude\.ai (Gmail|Google Calendar):")
+  [[ -z "$out" ]] || ! print -r -- "$out" | grep -qv "Connected"
+}
+wait_for_connectors() {
+  local n=0
+  until connectors_ready || (( n >= 20 )); do sleep 30; (( n++ )); done
+  (( n > 0 )) && echo "$(date): waited $((n * 30))s for Calendar/Gmail to connect$( (( n >= 20 )) && echo ' (gave up; trying anyway)')" >> "$LOG"
+  return 0
+}
 for try in 1 2 3; do
+  wait_for_connectors
   LINES=$(wc -l < "$LOG")
   # Stop a hung run after 30 min, so one bad morning can't block the job for days.
   perl -e 'alarm shift; exec @ARGV' 1800 claude -p "$PROMPT" \
@@ -42,3 +57,4 @@ for try in 1 2 3; do
 done
 echo "$(date): finished with code $CODE" >> "$LOG"
 python3 "$SCRIPTS/vault_index.py" >> "$LOG" 2>&1
+exit $CODE  # report the run's real result to launchd

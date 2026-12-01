@@ -32,8 +32,23 @@ $Claude = Join-Path $env:USERPROFILE ".local\bin\claude.exe"
 $ClaudeArgs = @("-p", "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Edit", "Glob", "Grep",
   "mcp__claude_ai_Google_Calendar__list_events", "mcp__claude_ai_Gmail__search_threads", "mcp__claude_ai_Gmail__get_thread")
 $Out = Join-Path $Scripts "logs\todo-$Day.out.txt"
+# Calendar and Gmail (claude.ai connectors) can take a while to connect after the PC wakes. Before each try,
+# wait up to 10 min until every connected claude.ai Gmail/Calendar connector reports Connected.
+# Connectors that were never set up don't hold it up.
+function Wait-ForConnectors {
+  for ($n = 0; $n -lt 20; $n++) {
+    $lines = & $Claude mcp list 2>$null | Select-String -Pattern '^claude\.ai (Gmail|Google Calendar):'
+    if (-not $lines -or -not ($lines | Where-Object { $_.Line -notmatch 'Connected' })) {
+      if ($n -gt 0) { Write-Log "waited $($n * 30)s for Calendar/Gmail to connect" }
+      return
+    }
+    Start-Sleep -Seconds 30
+  }
+  Write-Log "waited 600s for Calendar/Gmail to connect (gave up; trying anyway)"
+}
 $code = 1
 for ($try = 1; $try -le 3; $try++) {
+  Wait-ForConnectors
   $p = Start-Process -FilePath $Claude -ArgumentList $ClaudeArgs -RedirectStandardInput $PromptFile `
     -RedirectStandardOutput $Out -RedirectStandardError "$Out.err" -NoNewWindow -PassThru
   $null = $p.Handle  # keeps the exit code readable after the process ends
@@ -51,3 +66,4 @@ for ($try = 1; $try -le 3; $try++) {
 }
 Write-Log "finished with code $code"
 & uv run --no-project --python 3.12 python (Join-Path $Scripts "vault_index.py") *>> $Log
+exit $code  # report the run's real result to Task Scheduler
