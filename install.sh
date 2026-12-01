@@ -1,0 +1,157 @@
+#!/bin/zsh
+# Study Vault Kit installer (Mac). Run it from the kit folder, or double-click
+# "Install Study Vault.command". Safe to run again: it never overwrites your
+# notes, and on an existing vault it only refreshes the kit's own files in .claude/.
+#
+# Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n), SV_UV (y/n),
+# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n). SV_APPS replaces /Applications.
+# SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it.
+# STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox).
+set -u
+KIT="${0:A:h}"
+H="${STUDY_VAULT_HOME:-$HOME}"
+VERSION="$(cat "$KIT/VERSION" 2>/dev/null || echo dev)"
+
+bold() { print -P "%B$1%b"; }
+ask() {  # ask "question" "default" PRESET_VAR  -> sets REPLY
+  local preset="${(P)3:-}"
+  if [[ -n "$preset" ]]; then REPLY="$preset"; print "$1 $REPLY"; return; fi
+  read "REPLY?$1 "
+  [[ -z "$REPLY" ]] && REPLY="$2"
+}
+yes() { [[ "$1" == [yY]* ]]; }
+
+bold "\nStudy Vault Kit $VERSION\n"
+[[ "$(uname)" == Darwin ]] || { print "This installer is for Mac only for now."; exit 1; }
+
+# 1. Claude Code
+CLAUDE_BIN="$(command -v claude 2>/dev/null || true)"
+[[ -z "$CLAUDE_BIN" && -x "$H/.local/bin/claude" ]] && CLAUDE_BIN="$H/.local/bin/claude"
+if [[ -z "$CLAUDE_BIN" ]]; then
+  bold "Claude Code isn't installed."
+  print "It needs a paid Claude plan (Pro or Max) or an Anthropic Console account."
+  ask "Install it now with Anthropic's official installer? [Y/n]" "y" SV_INSTALL_CLAUDE
+  if yes "$REPLY"; then
+    curl -fsSL https://claude.ai/install.sh | bash || { print "Claude Code didn't install. See docs/Setup Guide.md, then run this again."; exit 1; }
+    CLAUDE_BIN="$H/.local/bin/claude"
+  else
+    print "Install Claude Code first (docs/Setup Guide.md), then run this again."; exit 1
+  fi
+fi
+print "✓ Claude Code: $CLAUDE_BIN"
+
+# 2. Obsidian (free; no paid Sync needed)
+APPS="${SV_APPS:-/Applications}"
+[[ -w "$APPS" ]] || APPS="$H/Applications"  # not an admin: install just for this user
+if [[ -n "${SV_APPS:-}" ]]; then HAVE_OBSIDIAN="$([[ -d "$APPS/Obsidian.app" ]] && echo 1)"  # test: look only in SV_APPS
+else HAVE_OBSIDIAN="$([[ -d /Applications/Obsidian.app || -d "$H/Applications/Obsidian.app" ]] && echo 1)"; fi
+if [[ -z "$HAVE_OBSIDIAN" ]]; then
+  bold "Obsidian isn't installed."
+  ask "Install Obsidian (free, about 230 MB) from its official GitHub releases? [Y/n]" "y" SV_INSTALL_OBSIDIAN
+  if yes "$REPLY"; then
+    URL="$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest |
+      grep -o '"browser_download_url": *"[^"]*/Obsidian-[0-9.]*\.dmg"' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')"
+    TMP="$(mktemp -d)"
+    if [[ -n "$URL" ]] && print "Downloading $URL" && curl -fL --progress-bar -o "$TMP/Obsidian.dmg" "$URL"; then
+      MNT="$(hdiutil attach -nobrowse -readonly "$TMP/Obsidian.dmg" | awk -F'\t' '/\/Volumes\// {print $NF}' | tail -1)"
+      mkdir -p "$APPS" && cp -R "$MNT/Obsidian.app" "$APPS/" && print "✓ Obsidian installed in $APPS"
+      hdiutil detach -quiet "$MNT"
+    else
+      print "Couldn't download Obsidian. Get it from https://obsidian.md/download instead."
+      open "https://obsidian.md/download"
+    fi
+    rm -rf "$TMP"
+  else
+    print "Get Obsidian later from https://obsidian.md/download (it's free)."
+  fi
+else
+  print "✓ Obsidian"
+fi
+
+# 3. Where the vault goes
+ICLOUD="$H/Library/Mobile Documents/iCloud~md~obsidian/Documents"
+bold "\nWhere should your vault go?"
+print "  1) $H/Study Vault  (recommended: works with the 7am job without extra permissions)"
+[[ -d "$ICLOUD" ]] && print "  2) iCloud Drive, Obsidian folder  (free sync to Obsidian on your iPhone)"
+print "  3) Somewhere else"
+ask "Choose 1, 2 or 3 [1]:" "1" SV_VAULT_CHOICE
+case "$REPLY" in
+  2) VAULT="$ICLOUD/Study Vault" ;;
+  3) read "VAULT?Full path for the vault folder: "; VAULT="${VAULT/#\~/$H}" ;;
+  *) VAULT="$H/Study Vault" ;;
+esac
+[[ -n "${SV_VAULT:-}" ]] && VAULT="$SV_VAULT"
+
+# 4. Copy the vault
+if [[ -f "$VAULT/.claude/scripts/vault_hooks.py" ]]; then
+  bold "\nUpdating the kit's files in your existing vault (your notes stay as they are)."
+  rsync -a --exclude "logs/" --exclude "config.json" "$KIT/vault/.claude/" "$VAULT/.claude/"
+else
+  bold "\nCreating your vault at $VAULT"
+  mkdir -p "$VAULT"
+  rsync -a --ignore-existing --exclude "obsidian-config/" "$KIT/vault/" "$VAULT/"
+  [[ -d "$VAULT/.obsidian" ]] || cp -R "$KIT/vault/obsidian-config" "$VAULT/.obsidian"
+fi
+chmod +x "$VAULT/.claude/scripts/"*.sh "$VAULT/.claude/scripts/"*.py
+print "✓ Vault ready"
+
+# 5. The 7am To Do job (optional)
+bold "\nEvery morning at 7, a background job can roll your To Do list forward and carry over unfinished work."
+ask "Set up the 7am job? [Y/n]" "y" SV_DAILY
+DAILY=false
+if yes "$REPLY"; then
+  DAILY=true
+  PLIST="$H/Library/LaunchAgents/com.studyvault.todo.plist"
+  mkdir -p "${PLIST:h}" "$VAULT/.claude/scripts/logs"
+  cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.studyvault.todo</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>$VAULT/.claude/scripts/run_todo.sh</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>$VAULT/.claude/scripts/logs/launchd.log</string>
+  <key>StandardErrorPath</key><string>$VAULT/.claude/scripts/logs/launchd.log</string>
+</dict>
+</plist>
+EOF
+  if [[ -z "${SV_NO_LAUNCHD:-}" ]]; then
+    launchctl bootout "gui/$(id -u)/com.studyvault.todo" 2>/dev/null
+    launchctl bootstrap "gui/$(id -u)" "$PLIST" && print "✓ 7am job on"
+    [[ "$VAULT" == *"Mobile Documents"* || "$VAULT" == "$H/Documents"* || "$VAULT" == "$H/Desktop"* || "$VAULT" == "$H/Downloads"* ]] &&
+      print "  Your vault is in a protected folder, so the job needs Full Disk Access: System Settings → Privacy & Security → Full Disk Access → + → /bin/zsh (press Cmd+Shift+G, type /bin/zsh)."
+  else
+    print "✓ 7am job written (not loaded, test mode)"
+  fi
+fi
+
+# 6. Lecture transcription needs uv (optional)
+if ! command -v uv >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/uv" ]]; then
+  bold "\nLecture transcription (record a class → transcript → notes) needs a small free tool called uv."
+  ask "Install uv? [y/N]" "n" SV_UV
+  yes "$REPLY" && { curl -LsSf https://astral.sh/uv/install.sh | sh && print "✓ uv installed"; }
+fi
+
+# 7. Record what was installed, and add a Desktop launcher
+cat > "$VAULT/.claude/scripts/install.json" <<EOF
+{"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY}
+EOF
+mkdir -p "$H/Desktop"
+LAUNCHER="$H/Desktop/Study Vault.command"
+cat > "$LAUNCHER" <<EOF
+#!/bin/zsh
+# Opens Claude Code in your Study Vault.
+cd "$VAULT" && exec "$CLAUDE_BIN"
+EOF
+chmod +x "$LAUNCHER"
+print "✓ Desktop launcher: Study Vault.command (drag it next to the Trash in your Dock)"
+
+bold "\nAll set. Next:"
+print "  1. Open Obsidian → Open folder as vault → choose: $VAULT"
+print "  2. Drop your syllabi into the vault's raw/Inbox folder."
+print "  3. Double-click Study Vault on your Desktop, log in to Claude the first time, then type /setup"
+print "  Help: docs/Setup Guide.md in this kit, and How to Use in your vault."
+[[ -z "${SV_VAULT:-}" && -d /Applications/Obsidian.app ]] && open -a Obsidian
+exit 0

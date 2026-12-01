@@ -1,0 +1,62 @@
+"""Step 1 tests for the Study Vault Kit, run against a scratch copy of the template vault."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[1] / "vault"
+import tempfile
+ROOT = Path(tempfile.mkdtemp(prefix="svk-scripts-"))
+V = ROOT / "Study Vault"
+H = V / ".claude/scripts"
+shutil.rmtree(ROOT, ignore_errors=True)
+ROOT.mkdir()
+shutil.copytree(KIT, V)
+ok = True
+
+
+def run(*args, stdin="{}", env=None):
+    e = dict(os.environ, **(env or {}))
+    e.pop("CLAUDE_BACKGROUND_JOB", None) if not env else None
+    return subprocess.run([sys.executable, *map(str, args)], input=stdin, capture_output=True, text=True, env=e).stdout
+
+
+def check(name, cond, detail=""):
+    global ok
+    ok &= bool(cond)
+    print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
+
+
+out = run(H / "vault_hooks.py", "open")
+check("open before setup says /setup", "/setup" in out, out[:120])
+import re as _re
+(V / "About Me.md").write_text(_re.sub(r"\{\{[^}]*\}\}", "Test", (V / "About Me.md").read_text()))
+out = run(H / "vault_hooks.py", "open")
+check("first open runs the opening routine", "first Claude Code session today" in out, out[:120])
+check("second open is quiet", run(H / "vault_hooks.py", "open").strip() == "")
+for m in (H / "logs").glob("open-check-*"):
+    m.unlink()
+check("background job skips the routine", run(H / "vault_hooks.py", "open", env={"CLAUDE_BACKGROUND_JOB": "1"}).strip() == "")
+
+src = V / "raw/Sources/syllabus.md"
+src.write_text("x")
+ev = lambda tool, **inp: json.dumps({"tool_name": tool, "tool_input": inp})
+check("guard blocks editing a source", "deny" in run(H / "vault_hooks.py", "guard", stdin=ev("Edit", file_path=str(src))))
+check("guard allows a new source", run(H / "vault_hooks.py", "guard", stdin=ev("Write", file_path=str(V / "raw/Sources/new.md"))).strip() == "")
+check("guard blocks rm of a source", "deny" in run(H / "vault_hooks.py", "guard", stdin=ev("Bash", command=f"rm '{src}'")))
+check("guard allows a normal note edit", run(H / "vault_hooks.py", "guard", stdin=ev("Edit", file_path=str(V / "To Do.md"))).strip() == "")
+
+(V / "wiki/Courses/PHYS 101.md").write_text("---\ntype: course\n---\n# PHYS 101\nIntro physics. See [[Kinematics]].\n")
+(V / "wiki/Concepts/Kinematics.md").write_text("---\ntype: concept\n---\n# Kinematics\nMotion without forces, the basics.\n")
+out = run(H / "vault_index.py", "--lint")
+index = (V / "wiki/Index.md").read_text()
+check("index lists notes by folder", "## Courses" in index and "## Concepts" in index and "[[PHYS 101]]" in index, out)
+out = run(H / "vault_links.py")
+check("link checker finds the one-way link", "PHYS 101" in out and "Kinematics" in out, out)
+(V / "wiki/Concepts/Kinematics.md").write_text("---\ntype: concept\n---\n# Kinematics\nMotion without forces. Used in [[PHYS 101]].\n")
+check("link checker passes once linked back", "0 one-way link(s)" in run(H / "vault_links.py"))
+check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
+print("\nALL PASS" if ok else "\nSOME FAILED")
+sys.exit(0 if ok else 1)

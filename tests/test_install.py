@@ -1,0 +1,53 @@
+"""Step 5 test: run install.sh in a sandbox home, twice (fresh install, then update)."""
+import json
+import sys
+import os
+import plistlib
+import shutil
+import subprocess
+from pathlib import Path
+
+KIT = Path(os.environ.get("KIT_DIR") or Path(__file__).resolve().parents[1])
+import tempfile
+SB = Path(tempfile.mkdtemp(prefix="svk-install-"))
+shutil.rmtree(SB, ignore_errors=True)
+SB.mkdir()
+V = SB / "Study Vault"
+env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1")
+ok = True
+
+
+def check(name, cond, detail=""):
+    global ok
+    ok &= bool(cond)
+    print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
+
+
+r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=env, capture_output=True, text=True)
+check("fresh install exits 0", r.returncode == 0, r.stdout[-400:] + r.stderr[-400:])
+check("vault notes copied", (V / "Home.md").exists() and (V / "CLAUDE.md").exists() and (V / "templates/Course.md").exists())
+check("Obsidian settings renamed into place", (V / ".obsidian/app.json").exists() and not (V / "obsidian-config").exists())
+check("kit .claude copied", (V / ".claude/settings.json").exists() and (V / ".claude/skills/setup/SKILL.md").exists())
+check("scripts executable", os.access(V / ".claude/scripts/run_todo.sh", os.X_OK))
+plist = plistlib.loads((SB / "Library/LaunchAgents/com.studyvault.todo.plist").read_bytes())
+check("7am job points at this vault", plist["ProgramArguments"][1] == str(V / ".claude/scripts/run_todo.sh")
+      and plist["StartCalendarInterval"] == {"Hour": 7, "Minute": 0})
+launcher = (SB / "Desktop/Study Vault.command").read_text()
+check("Desktop launcher opens Claude in the vault", f'cd "{V}"' in launcher and os.access(SB / "Desktop/Study Vault.command", os.X_OK))
+info = json.loads((V / ".claude/scripts/install.json").read_text())
+check("install.json records the 7am job", info["daily_job"] is True and info["vault"] == str(V))
+
+# Simulate a used vault, then update
+(V / "To Do.md").write_text("MY OWN TODO\n")
+(V / ".claude/scripts/config.json").write_text('{"classes": [{"name": "X", "days": "M", "start": "09:00"}]}')
+(V / ".obsidian/app.json").write_text('{"mine": true}')
+(V / ".claude/scripts/open-prompt.md").write_text("OLD")
+r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=env, capture_output=True, text=True)
+check("second run exits 0 in update mode", r.returncode == 0 and "Updating the kit's files" in r.stdout, r.stdout[-300:])
+check("notes untouched on update", (V / "To Do.md").read_text() == "MY OWN TODO\n")
+check("config.json kept on update", '"X"' in (V / ".claude/scripts/config.json").read_text())
+check("Obsidian settings kept on update", (V / ".obsidian/app.json").read_text() == '{"mine": true}')
+check("kit scripts refreshed on update", (V / ".claude/scripts/open-prompt.md").read_text() != "OLD")
+print("\nALL PASS" if ok else "\nSOME FAILED")
+sys.exit(0 if ok else 1)
