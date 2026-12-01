@@ -1,0 +1,69 @@
+name: Report a problem
+description: Something in Argo-Link didn't work (installing, the 7am job, /setup, a hook or script).
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't paste passwords, API keys, login codes, or your grades or personal notes** here: this page is public.
+  - type: dropdown
+    id: system
+    attributes:
+      label: Computer
+      options:
+        - Mac
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: System version
+      description: "Mac: Apple menu → About This Mac. Windows: Settings → System → About."
+      placeholder: "macOS 15.6, or Windows 11 24H2"
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you install it?
+      options:
+        - Flash drive folder
+        - Zip file
+        - One-line install (Terminal or PowerShell)
+        - Not installed yet / install failed
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Installer
+        - Opening Obsidian or its plugins
+        - Opening Claude Code / logging in
+        - /setup
+        - The 7am To Do job
+        - Grades, lectures or AI comparisons
+        - Connectors or MCP servers (Gmail, Calendar, Drive, Chrome, Playwright, Context7)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Last lines of the installer or error message
+      description: "Copy the last 20 lines from the Terminal/PowerShell window, or for the 7am job, today's log from your vault's .claude/scripts/logs folder."
+      render: text
+  - type: input
+    id: kit
+    attributes:
+      label: Kit version
+      description: The VERSION file in the kit folder.
+      placeholder: "0.1.0"

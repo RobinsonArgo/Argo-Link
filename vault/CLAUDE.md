@@ -1,6 +1,6 @@
 # Vault map and rules for Claude
 
-This is a student's Study Vault: an Obsidian vault plus Claude Code, set up with the Study Vault Kit. The student picks the sources and asks the questions; Claude keeps the vault organized, connected and up to date. Who the student is, their school and which features they use: `About Me.md`. If it still has `{{placeholders}}`, setup isn't done: suggest `/setup`.
+This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the Argo-Link kit. The student picks the sources and asks the questions; Claude keeps the vault organized, connected and up to date. Who the student is, their school and which features they use: `About Me.md`. If it still has `{{placeholders}}`, setup isn't done: suggest `/setup`.
 
 **To find something:** read `wiki/Index.md` first (generated), then open the notes it points to. Recent changes are in `wiki/Log.md`. What the student can say to Claude: `How to Use.md`.
 
@@ -19,7 +19,21 @@ This is a student's Study Vault: an Obsidian vault plus Claude Code, set up with
 
 **The test for a new note:** is it source material (`raw`), lasting knowledge (`wiki`), or something made for a specific use (`output`)?
 
+## Tools Claude has here
+| Tool | Use it for |
+| --- | --- |
+| Gmail, Google Calendar, Google Drive (claude.ai connectors) | Class emails, events and deadlines, files shared in Drive. Read-only unless the student asks for an email to themselves |
+| Claude in Chrome | Sites the student is logged in to, like Canvas. Never type a password |
+| Playwright (`.mcp.json`) | Public web pages in Claude's own browser. Use Claude in Chrome instead for anything that needs a login |
+| Context7 (`.mcp.json`) | Current docs for programming libraries, for coding classes |
+
+If a connector's tools are missing, tell the student how to turn it on (see `/setup`) instead of guessing.
+
+**Obsidian plugins in this vault:** Spaced Repetition (in study guides, write flashcards as `Question::Answer` lines in a note tagged `#flashcards`), LaTeX Suite (write math as `$...$` and `$$...$$`), Excalidraw, Calendar, Omnisearch, Advanced Tables and Homepage (opens Home on start).
+
 ## Workflows
+**Running the scripts:** the commands below use `python3`, which works on a Mac. On Windows (`.claude/scripts/install.json` says `"platform": "windows"`), use `uv run --no-project --python 3.12 python` in place of `python3`.
+
 **Ingest** (a new source arrives): read it, add or update wiki notes, flag anything that contradicts what's there, link related notes both ways, then add a `wiki/Log.md` entry.
 
 **Query** (a question): read the index and the notes, answer with links. Offer to save answers with lasting value.

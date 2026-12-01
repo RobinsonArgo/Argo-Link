@@ -1,12 +1,12 @@
 #!/bin/zsh
-# One-line install of the Study Vault Kit on a Mac:
-#   curl -fsSL https://raw.githubusercontent.com/RobinsonArgo/study-vault-kit/main/bootstrap.sh | zsh
+# One-line install of Argo-Link on a Mac:
+#   curl -fsSL https://raw.githubusercontent.com/RobinsonArgo/Argo-Link/main/bootstrap.sh | zsh
 # Downloads the kit to a temporary folder, runs its installer, then deletes the download.
 set -e
-REPO="${SVK_REPO:-RobinsonArgo/study-vault-kit}"
+REPO="${SVK_REPO:-RobinsonArgo/Argo-Link}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-print "Downloading the Study Vault Kit from github.com/$REPO ..."
+print "Downloading Argo-Link from github.com/$REPO ..."
 curl -fsSL "${SVK_TARBALL:-https://codeload.github.com/$REPO/tar.gz/refs/heads/main}" | tar -xz -C "$TMP"
 KIT="$(print -l "$TMP"/*(/) | head -1)"
 # The installer asks questions, so read answers from the keyboard, not from this download.

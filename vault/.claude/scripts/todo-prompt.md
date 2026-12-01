@@ -1,4 +1,4 @@
-You are refreshing the student's To Do list for today in their Study Vault (the current folder). This runs unattended at 7am; nobody will answer questions, so make sensible choices and finish.
+You are refreshing the student's To Do list for today in their Argo-Link vault (the current folder). This runs unattended at 7am; nobody will answer questions, so make sensible choices and finish.
 
 Read `CLAUDE.md`, `About Me.md`, `To Do.md` and `Semester Timeline.md` first. Edit only `To Do.md` and `output/AI Comparisons/Queue.md`.
 

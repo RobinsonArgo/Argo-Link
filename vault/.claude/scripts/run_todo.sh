@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Refreshes the Study Vault's To Do.md for today. Run by launchd at 7:00
-# (com.studyvault.todo, set up by the installer). If the Mac was asleep at 7,
+# Refreshes the Argo-Link vault's To Do.md for today. Run by launchd at 7:00
+# (com.argolink.todo, set up by the installer). If the Mac was asleep at 7,
 # launchd runs it on wake; it also runs at login and skips if today already worked.
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export CLAUDE_BACKGROUND_JOB=1  # the opening routine skips these runs
@@ -35,7 +35,7 @@ for try in 1 2 3; do
   tail -n +$((LINES + 1)) "$LOG" | grep -q "API Error" && CODE=1
   # An expired login only shows up in the log, so pop up a notification.
   tail -n +$((LINES + 1)) "$LOG" | grep -q "Failed to authenticate" && CODE=1 &&
-    osascript -e 'display notification "Claude login expired. Open Claude Code and type /login." with title "Study Vault: To Do job failed" sound name "Basso"'
+    osascript -e 'display notification "Claude login expired. Open Claude Code and type /login." with title "Argo-Link: To Do job failed" sound name "Basso"'
   (( CODE == 0 || try == 3 )) && break
   echo "$(date): attempt $try failed, retrying in 5 min" >> "$LOG"
   sleep 300

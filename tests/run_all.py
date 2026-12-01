@@ -1,4 +1,4 @@
-"""Run the Study Vault Kit's tests: python3 study-vault-kit/tests/run_all.py
+"""Run Argo-Link's tests: python3 study-vault-kit/tests/run_all.py
 Uses temporary folders and never loads a launchd job."""
 import subprocess
 import sys

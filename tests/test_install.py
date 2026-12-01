@@ -12,9 +12,9 @@ import tempfile
 SB = Path(tempfile.mkdtemp(prefix="svk-install-"))
 shutil.rmtree(SB, ignore_errors=True)
 SB.mkdir()
-V = SB / "Study Vault"
+V = SB / "Argo-Link"
 env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
-           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1")
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n")
 ok = True
 
 
@@ -28,13 +28,17 @@ r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=env, capture_outpu
 check("fresh install exits 0", r.returncode == 0, r.stdout[-400:] + r.stderr[-400:])
 check("vault notes copied", (V / "Home.md").exists() and (V / "CLAUDE.md").exists() and (V / "templates/Course.md").exists())
 check("Obsidian settings renamed into place", (V / ".obsidian/app.json").exists() and not (V / "obsidian-config").exists())
+check("no Windows-only files in a Mac vault", not (V / ".claude/settings.windows.json").exists() and not (V / ".claude/scripts/run_todo.ps1").exists())
+check("MCP servers set up (Context7, Playwright), no Windows copy", '"context7"' in (V / ".mcp.json").read_text() and not (V / ".mcp.windows.json").exists())
+check("vault turns on the kit's Obsidian plugins", "obsidian-spaced-repetition" in (V / ".obsidian/community-plugins.json").read_text())
+check("Claude auto-approves the vault's MCP servers", json.loads((V / ".claude/settings.json").read_text()).get("enableAllProjectMcpServers") is True)
 check("kit .claude copied", (V / ".claude/settings.json").exists() and (V / ".claude/skills/setup/SKILL.md").exists())
 check("scripts executable", os.access(V / ".claude/scripts/run_todo.sh", os.X_OK))
-plist = plistlib.loads((SB / "Library/LaunchAgents/com.studyvault.todo.plist").read_bytes())
+plist = plistlib.loads((SB / "Library/LaunchAgents/com.argolink.todo.plist").read_bytes())
 check("7am job points at this vault", plist["ProgramArguments"][1] == str(V / ".claude/scripts/run_todo.sh")
       and plist["StartCalendarInterval"] == {"Hour": 7, "Minute": 0})
-launcher = (SB / "Desktop/Study Vault.command").read_text()
-check("Desktop launcher opens Claude in the vault", f'cd "{V}"' in launcher and os.access(SB / "Desktop/Study Vault.command", os.X_OK))
+launcher = (SB / "Desktop/Argo-Link.command").read_text()
+check("Desktop launcher opens Claude in the vault", f'cd "{V}"' in launcher and os.access(SB / "Desktop/Argo-Link.command", os.X_OK))
 info = json.loads((V / ".claude/scripts/install.json").read_text())
 check("install.json records the 7am job", info["daily_job"] is True and info["vault"] == str(V))
 

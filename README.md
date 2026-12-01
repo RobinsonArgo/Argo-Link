@@ -1,26 +1,35 @@
-# Study Vault Kit
+# Argo-Link
 
-Turn Claude Code and Obsidian into a study system that knows your classes: a To Do list that keeps itself current, a timeline of every due date, grades with what you need to hit your goal, lecture transcripts turned into notes, lessons that teach you step by step, and notes that link themselves together. Works for any subject. Mac only for now.
+Turn Claude Code and Obsidian into a study system that knows your classes: a To Do list that keeps itself current, a timeline of every due date, grades with what you need to hit your goal, lecture transcripts turned into notes, lessons that teach you step by step, and notes that link themselves together. Works for any subject, on a Mac or a Windows PC.
 
 ## What you need
-- A Mac.
+- A Mac (macOS 13 or later) or a Windows 10/11 PC.
 - A paid Claude plan (Pro or Max), for Claude Code.
 - About 20 minutes and your syllabi (PDFs are fine).
 - Obsidian (free). Obsidian Sync is **not** needed.
 
-## Install
+## Install on a Mac
 **One line, in Terminal** (installs Claude Code, Obsidian and the vault; press Return to accept each recommended answer):
 ```
-curl -fsSL https://raw.githubusercontent.com/RobinsonArgo/study-vault-kit/main/bootstrap.sh | zsh
+curl -fsSL https://raw.githubusercontent.com/RobinsonArgo/Argo-Link/main/bootstrap.sh | zsh
 ```
 Then do steps 3–5 below.
 
 **Or from a flash drive or downloaded folder:**
-1. Double-click **Install Study Vault.command**. If macOS asks, choose Open.
+1. Unzip it if it's a zip, then double-click **Install Argo-Link.command**. If macOS says Apple could not verify it (this happens when the kit came as a download, not from a flash drive): click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from the kit folder into the window, and press Return.
 2. Answer the questions; pressing Return takes the recommended choice each time. It installs Claude Code and Obsidian if they're missing.
-3. In Obsidian: **Open folder as vault** → choose your new Study Vault folder.
+3. In Obsidian: **Open folder as vault** → choose your new Argo-Link folder.
 4. Drop your syllabi into the vault's `raw/Inbox` folder.
-5. Double-click **Study Vault** on your Desktop, log in to Claude the first time, and type **/setup**.
+5. Double-click **Argo-Link** on your Desktop, log in to Claude the first time, and type **/setup**.
+
+## Install on Windows
+**One line, in PowerShell** (Start menu → type PowerShell → Enter):
+```
+irm https://raw.githubusercontent.com/RobinsonArgo/Argo-Link/main/bootstrap.ps1 | iex
+```
+Then do steps 3–5 above.
+
+**Or from a flash drive or downloaded folder:** if it's a zip, right-click it → **Extract All** first (it won't run from inside the zip). Then double-click **Install Argo-Link.cmd**. If Windows shows "Windows protected your PC", click **More info → Run anyway**. Then do steps 2–5 above. Windows also gets **uv**, a small free tool that brings the Python the vault's scripts need.
 
 Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Setup%20Guide.md). Phone access without paying for Sync: [docs/Obsidian without Sync.md](docs/Obsidian%20without%20Sync.md).
 
@@ -33,10 +42,15 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | `/teach` | Lessons that find what you know, plan a path and quiz you, saved as notes |
 | Opening routine | First Claude session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
-| Lecture transcription (optional) | Recordings or iPhone Voice Memos → on-device transcript → notes |
+| Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |
+| Connected tools | Gmail, Google Calendar and Drive (connect at claude.ai, free), Claude in Chrome for Canvas, plus Playwright (Claude's own browser) and Context7 (coding docs). Nothing needs a paid API key |
+| Obsidian plugins | Homepage, Spaced Repetition (flashcards), Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, downloaded from Obsidian's official sources during install |
 | AI comparisons (optional) | After you hand work in, the AI's attempt next to your real grade |
 
-Everything installs inside your vault (`.claude/`), so it doesn't change Claude Code anywhere else. To remove it, delete the vault folder, `~/Library/LaunchAgents/com.studyvault.todo.plist` and the Desktop launcher.
+Everything installs inside your vault (`.claude/`), so it doesn't change Claude Code anywhere else. To remove it, delete the vault folder and the Desktop launcher, plus the 7am job: on a Mac `~/Library/LaunchAgents/com.argolink.todo.plist`, on Windows the **ArgoLinkTodo** task in Task Scheduler.
+
+## Something not working?
+Check the table at the end of the [Setup Guide](docs/Setup%20Guide.md#if-something-goes-wrong). Still stuck: [report a problem](https://github.com/RobinsonArgo/Argo-Link/issues/new?template=bug_report.yml) (it asks for your computer, what happened and the last lines of the installer; never paste passwords or keys).
 
 ## Academic integrity
 `/setup` records each class's AI policy word for word, and Claude follows it: no help on work a class bans AI for, and AI comparisons only after you've handed your own work in. You're responsible for following your school's rules.

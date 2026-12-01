@@ -1,4 +1,4 @@
-"""Build the map of a Study Vault, and health-check it.
+"""Build the map of an Argo-Link vault, and health-check it.
 
     python3 vault_index.py          # rewrite wiki/Index.md
     python3 vault_index.py --lint   # also report broken links, orphans, duplicates
@@ -72,7 +72,7 @@ def after_heading(lines, heading):
 
 
 def summary(path):
-    text = path.read_text(errors="ignore")
+    text = path.read_text(encoding="utf-8", errors="ignore")
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
     lines = text.split("\n")
     for heading in ("## The task", "## Sections"):
@@ -141,7 +141,7 @@ def build():
             f"{daily} entries in `{DAILY}`, one per date. Not listed individually.",
             "",
         ]
-    INDEX.write_text("\n".join(out))
+    INDEX.write_text("\n".join(out), encoding="utf-8")
     total = sum(len(v) for v in groups.values())
     print(f"Index: {total} notes listed, {daily} daily entries counted")
 
@@ -156,7 +156,7 @@ def lint():
     for path in notes:
         if path == INDEX:
             continue
-        text = re.sub(r"```.*?```|`[^`\n]*`", "", path.read_text(errors="ignore"), flags=re.S)
+        text = re.sub(r"```.*?```|`[^`\n]*`", "", path.read_text(encoding="utf-8", errors="ignore"), flags=re.S)
         for link in re.findall(r"\[\[([^\]]+)\]\]", text):
             name = link.replace("\\", "").split("|")[0].split("#")[0].strip().split("/")[-1]
             if not name:

@@ -1,0 +1,22 @@
+{
+  "enableAllProjectMcpServers": true,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [{ "type": "command", "command": "uv", "args": ["run", "--no-project", "--python", "3.12", "python", "${CLAUDE_PROJECT_DIR}/.claude/scripts/vault_hooks.py", "open"] }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "uv", "args": ["run", "--no-project", "--python", "3.12", "python", "${CLAUDE_PROJECT_DIR}/.claude/scripts/vault_hooks.py", "guard"] }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "uv", "args": ["run", "--no-project", "--python", "3.12", "python", "${CLAUDE_PROJECT_DIR}/.claude/scripts/vault_hooks.py", "reindex"] }]
+      }
+    ]
+  }
+}

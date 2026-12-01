@@ -1,10 +1,11 @@
 #!/bin/zsh
-# Study Vault Kit installer (Mac). Run it from the kit folder, or double-click
-# "Install Study Vault.command". Safe to run again: it never overwrites your
+# Argo-Link installer (Mac). Run it from the kit folder, or double-click
+# "Install Argo-Link.command". Safe to run again: it never overwrites your
 # notes, and on an existing vault it only refreshes the kit's own files in .claude/.
 #
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n), SV_UV (y/n),
-# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n). SV_APPS replaces /Applications.
+# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n).
+# SV_APPS replaces /Applications.
 # SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it.
 # STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox).
 set -u
@@ -21,7 +22,7 @@ ask() {  # ask "question" "default" PRESET_VAR  -> sets REPLY
 }
 yes() { [[ "$1" == [yY]* ]]; }
 
-bold "\nStudy Vault Kit $VERSION\n"
+bold "\nArgo-Link $VERSION\n"
 [[ "$(uname)" == Darwin ]] || { print "This installer is for Mac only for now."; exit 1; }
 
 # 1. Claude Code
@@ -71,14 +72,14 @@ fi
 # 3. Where the vault goes
 ICLOUD="$H/Library/Mobile Documents/iCloud~md~obsidian/Documents"
 bold "\nWhere should your vault go?"
-print "  1) $H/Study Vault  (recommended: works with the 7am job without extra permissions)"
+print "  1) $H/Argo-Link  (recommended: works with the 7am job without extra permissions)"
 [[ -d "$ICLOUD" ]] && print "  2) iCloud Drive, Obsidian folder  (free sync to Obsidian on your iPhone)"
 print "  3) Somewhere else"
 ask "Choose 1, 2 or 3 [1]:" "1" SV_VAULT_CHOICE
 case "$REPLY" in
-  2) VAULT="$ICLOUD/Study Vault" ;;
+  2) VAULT="$ICLOUD/Argo-Link" ;;
   3) read "VAULT?Full path for the vault folder: "; VAULT="${VAULT/#\~/$H}" ;;
-  *) VAULT="$H/Study Vault" ;;
+  *) VAULT="$H/Argo-Link" ;;
 esac
 [[ -n "${SV_VAULT:-}" ]] && VAULT="$SV_VAULT"
 
@@ -92,8 +93,34 @@ else
   rsync -a --ignore-existing --exclude "obsidian-config/" "$KIT/vault/" "$VAULT/"
   [[ -d "$VAULT/.obsidian" ]] || cp -R "$KIT/vault/obsidian-config" "$VAULT/.obsidian"
 fi
+[[ -f "$VAULT/.mcp.json" ]] || cp "$KIT/vault/.mcp.json" "$VAULT/.mcp.json"  # MCP servers (Context7, Playwright)
+# Windows has its own hook settings, MCP config and To Do job; a Mac vault doesn't need them.
+rm -f "$VAULT/.claude/settings.windows.json" "$VAULT/.claude/scripts/run_todo.ps1" "$VAULT/.mcp.windows.json"
 chmod +x "$VAULT/.claude/scripts/"*.sh "$VAULT/.claude/scripts/"*.py
 print "✓ Vault ready"
+
+# 4b. Obsidian plugins the vault turns on (obsidian-plugins.txt), downloaded the way Obsidian does:
+# the GitHub release matching the version in each plugin's manifest. Plugins already there are kept.
+if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-plugins.txt" ]]; then
+  GOT=0
+  while read -r id repo; do
+    [[ -z "$id" || "$id" == \#* ]] && continue
+    dir="$VAULT/.obsidian/plugins/$id"
+    [[ -f "$dir/main.js" ]] && continue
+    grep -q "\"$id\"" "$VAULT/.obsidian/community-plugins.json" 2>/dev/null || continue
+    ver="$(curl -fsSL "https://raw.githubusercontent.com/$repo/HEAD/manifest.json" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1)"
+    base="https://github.com/$repo/releases/download/$ver"
+    mkdir -p "$dir"
+    if [[ -n "$ver" ]] && curl -fsSL -o "$dir/main.js" "$base/main.js" && curl -fsSL -o "$dir/manifest.json" "$base/manifest.json"; then
+      curl -fsSL -o "$dir/styles.css" "$base/styles.css" 2>/dev/null || rm -f "$dir/styles.css"
+      GOT=$((GOT + 1))
+    else
+      rm -f "$dir/main.js"
+      print "  Couldn't download the $id plugin. Add it later: Obsidian → Settings → Community plugins → Browse."
+    fi
+  done < "$KIT/obsidian-plugins.txt"
+  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw)"
+fi
 
 # 5. The 7am To Do job (optional)
 bold "\nEvery morning at 7, a background job can roll your To Do list forward and carry over unfinished work."
@@ -101,14 +128,14 @@ ask "Set up the 7am job? [Y/n]" "y" SV_DAILY
 DAILY=false
 if yes "$REPLY"; then
   DAILY=true
-  PLIST="$H/Library/LaunchAgents/com.studyvault.todo.plist"
+  PLIST="$H/Library/LaunchAgents/com.argolink.todo.plist"
   mkdir -p "${PLIST:h}" "$VAULT/.claude/scripts/logs"
   cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.studyvault.todo</string>
+  <key>Label</key><string>com.argolink.todo</string>
   <key>ProgramArguments</key><array><string>/bin/zsh</string><string>$VAULT/.claude/scripts/run_todo.sh</string></array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
   <key>RunAtLoad</key><true/>
@@ -118,7 +145,7 @@ if yes "$REPLY"; then
 </plist>
 EOF
   if [[ -z "${SV_NO_LAUNCHD:-}" ]]; then
-    launchctl bootout "gui/$(id -u)/com.studyvault.todo" 2>/dev/null
+    launchctl bootout "gui/$(id -u)/com.argolink.todo" 2>/dev/null
     launchctl bootstrap "gui/$(id -u)" "$PLIST" && print "✓ 7am job on"
     [[ "$VAULT" == *"Mobile Documents"* || "$VAULT" == "$H/Documents"* || "$VAULT" == "$H/Desktop"* || "$VAULT" == "$H/Downloads"* ]] &&
       print "  Your vault is in a protected folder, so the job needs Full Disk Access: System Settings → Privacy & Security → Full Disk Access → + → /bin/zsh (press Cmd+Shift+G, type /bin/zsh)."
@@ -134,24 +161,47 @@ if ! command -v uv >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/uv" ]]; then
   yes "$REPLY" && { curl -LsSf https://astral.sh/uv/install.sh | sh && print "✓ uv installed"; }
 fi
 
+# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages). Optional.
+if ! command -v npx >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/npx" ]]; then
+  bold "\nPlaywright (lets Claude open web pages in its own browser) needs Node.js, a free tool."
+  ask "Install Node.js just for you (no admin password)? [Y/n]" "y" SV_NODE
+  if yes "$REPLY"; then
+    NV="$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c 'import json,sys; print(next(r["version"] for r in json.load(sys.stdin) if r["lts"]))' 2>/dev/null)"
+    ARCH="$([[ "$(uname -m)" == arm64 ]] && echo arm64 || echo x64)"
+    FILE="node-$NV-darwin-$ARCH.tar.gz"
+    TMP="$(mktemp -d)"
+    if [[ -n "$NV" ]] && curl -fsSL -o "$TMP/$FILE" "https://nodejs.org/dist/$NV/$FILE" &&
+       curl -fsSL "https://nodejs.org/dist/$NV/SHASUMS256.txt" | grep " $FILE\$" | (cd "$TMP" && shasum -a 256 -c -s -); then
+      rm -rf "$H/.local/share/node" && mkdir -p "$H/.local/share/node" "$H/.local/bin"
+      tar -xzf "$TMP/$FILE" -C "$H/.local/share/node" --strip-components 1
+      for b in node npm npx; do ln -sf "$H/.local/share/node/bin/$b" "$H/.local/bin/$b"; done
+      print "✓ Node.js $NV"
+    else
+      print "Couldn't install Node.js. Playwright stays off until you install it from https://nodejs.org (LTS)."
+    fi
+    rm -rf "$TMP"
+  fi
+fi
+
 # 7. Record what was installed, and add a Desktop launcher
 cat > "$VAULT/.claude/scripts/install.json" <<EOF
 {"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY}
 EOF
 mkdir -p "$H/Desktop"
-LAUNCHER="$H/Desktop/Study Vault.command"
+LAUNCHER="$H/Desktop/Argo-Link.command"
 cat > "$LAUNCHER" <<EOF
 #!/bin/zsh
-# Opens Claude Code in your Study Vault.
+# Opens Claude Code in your Argo-Link vault.
+export PATH="\$HOME/.local/bin:\$PATH"  # Node.js for Playwright, if the installer added it
 cd "$VAULT" && exec "$CLAUDE_BIN"
 EOF
 chmod +x "$LAUNCHER"
-print "✓ Desktop launcher: Study Vault.command (drag it next to the Trash in your Dock)"
+print "✓ Desktop launcher: Argo-Link.command (drag it next to the Trash in your Dock)"
 
 bold "\nAll set. Next:"
 print "  1. Open Obsidian → Open folder as vault → choose: $VAULT"
 print "  2. Drop your syllabi into the vault's raw/Inbox folder."
-print "  3. Double-click Study Vault on your Desktop, log in to Claude the first time, then type /setup"
+print "  3. Double-click Argo-Link on your Desktop, log in to Claude the first time, then type /setup"
 print "  Help: docs/Setup Guide.md in this kit, and How to Use in your vault."
 [[ -z "${SV_VAULT:-}" && -d /Applications/Obsidian.app ]] && open -a Obsidian
 exit 0

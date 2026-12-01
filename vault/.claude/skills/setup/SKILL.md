@@ -1,11 +1,11 @@
 ---
 name: setup
-description: Set up or update this Study Vault for the student. Interviews them, reads their syllabi, and builds class hubs, the Semester Timeline, To Do dates, Grades and the per-class AI policy table. Use when the student types /setup, when About Me.md still has {{placeholders}}, or when they add, drop or change a class.
+description: Set up or update this Argo-Link for the student. Interviews them, reads their syllabi, and builds class hubs, the Semester Timeline, To Do dates, Grades and the per-class AI policy table. Use when the student types /setup, when About Me.md still has {{placeholders}}, or when they add, drop or change a class.
 ---
 
-# Set up the Study Vault
+# Set up the Argo-Link vault
 
-You're turning an empty Study Vault into the student's own. Work through these steps in order, one at a time, and keep the student informed in short lines. Read `CLAUDE.md` first: its rules apply throughout, especially academic integrity and linking both ways.
+You're turning an empty Argo-Link vault into the student's own. Work through these steps in order, one at a time, and keep the student informed in short lines. Read `CLAUDE.md` first: its rules apply throughout, especially academic integrity and linking both ways.
 
 If `About Me.md` has no `{{placeholders}}` left, this is an **update**: ask what changed (a new class, a dropped class, a new syllabus) and do only the steps that affect it.
 
@@ -19,6 +19,14 @@ Ask with `AskUserQuestion`, a few questions at a time:
 
 Fill in `About Me.md`, replacing every `{{placeholder}}`. Write "none" or "off" rather than leaving a placeholder.
 
+## 1b. Connect their tools
+Check which tools you have, and walk the student through anything missing, one at a time:
+- **Gmail and Google Calendar** (needed for the To Do job's email and event checks) and **Google Drive** (class files): if `mcp__claude_ai_Gmail…` or `mcp__claude_ai_Google_Calendar…` tools aren't available, have them go to claude.ai → Settings → Connectors: connect **Gmail**, **Google Calendar** and **Google Drive** (free with the Claude plan; sign in with the school Google account if school email is Gmail), then type `/exit` and reopen Argo-Link.
+- **Claude in Chrome** (needed for "update my grades" and reading Canvas): **Claude in Chrome**: install it from https://claude.com/claude-in-chrome and sign in with the same Claude account.
+- **Playwright and Context7** come with the vault. If `/mcp` shows Playwright failed, Node.js is missing: run the installer again and say yes to Node.js.
+- **Obsidian plugins:** when they first open the vault in Obsidian, it asks whether to trust the vault's author. Have them choose **Trust author and enable plugins**.
+Skipping any of these is fine; say which features won't work without it.
+
 ## 2. Their classes
 Look in `raw/Inbox` for syllabi (PDF, Word, images). If there are none, ask the student to drop them in, or, if they use Canvas and Claude in Chrome is available and signed in, read each course's syllabus page and files from Canvas (never type a password). If a class has no syllabus anywhere, ask the student for the basics.
 
@@ -28,7 +36,7 @@ For each class, read the whole syllabus, then:
 3. **Semester Timeline:** every dated item (readings, assignments, exams, the final), one row each, in date order.
 4. **To Do:** the next two weeks' items in the right sections, each ending with `📅 YYYY-MM-DD`. Don't touch "## Added by me".
 5. **Grades** (if on): a section with the weights and a table of categories, and a row in the overview table. Leave scores empty until "update my grades".
-6. **Lecture times** (if transcription is on): add `{"name": "<short name>", "days": "MWF", "start": "09:00"}` to `classes` in `.claude/scripts/config.json` (days use M T W R F S U; R is Thursday). If they record on an iPhone, set `voice_memos_from` to today's date and explain Voice Memos must sync through iCloud.
+6. **Lecture times** (if transcription is on): add `{"name": "<short name>", "days": "MWF", "start": "09:00"}` to `classes` in `.claude/scripts/config.json` (days use M T W R F S U; R is Thursday). If they record on an iPhone and use a Mac, set `voice_memos_from` to today's date and explain Voice Memos must sync through iCloud. On Windows, Voice Memos can't be picked up automatically: they share each recording into the `recordings` folder in config.json (iCloud for Windows, email or a cable).
 7. **Home:** add the class under "## Classes".
 
 Move each processed syllabus from `raw/Inbox` to `raw/Sources/<class>/` (copy, then delete the inbox copy; never edit files already in `raw/Sources`).

@@ -1,0 +1,10 @@
+# Obsidian community plugins the installer downloads into a new vault: <plugin id> <GitHub repo>.
+# Each comes from Obsidian's official plugin list; the installer takes the release that
+# matches the version in the plugin's manifest, the same way Obsidian does.
+homepage mirnovov/obsidian-homepage
+obsidian-spaced-repetition st3v3nmw/obsidian-spaced-repetition
+omnisearch scambier/obsidian-omnisearch
+calendar liamcain/obsidian-calendar-plugin
+obsidian-latex-suite artisticat1/obsidian-latex-suite
+table-editor-obsidian tgrosinger/advanced-tables-obsidian
+obsidian-excalidraw-plugin zsviczian/obsidian-excalidraw-plugin

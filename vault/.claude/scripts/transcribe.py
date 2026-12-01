@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["faster-whisper", "av<16"]
 # ///
-"""Transcribe new lecture recordings into the Study Vault, on this computer.
+"""Transcribe new lecture recordings into the Argo-Link vault, on this computer.
 
     uv run <vault>/.claude/scripts/transcribe.py            # small.en model
     uv run <vault>/.claude/scripts/transcribe.py medium.en  # slower, more accurate
@@ -24,7 +24,7 @@ from faster_whisper import WhisperModel
 HERE = Path(__file__).resolve().parent
 # STUDY_VAULT and STUDY_VAULT_CONFIG let it run on a vault set up another way.
 VAULT = Path(os.environ.get("STUDY_VAULT") or HERE.parents[1]).expanduser()
-CONFIG = json.loads(Path(os.environ.get("STUDY_VAULT_CONFIG") or HERE / "config.json").expanduser().read_text())
+CONFIG = json.loads(Path(os.environ.get("STUDY_VAULT_CONFIG") or HERE / "config.json").expanduser().read_text(encoding="utf-8"))
 OUT = VAULT / "raw/Sources/Lectures"
 RECORDINGS = Path(CONFIG.get("recordings", "~/Lectures/Recordings")).expanduser()
 VOICE_MEMOS = Path.home() / "Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings"
@@ -65,7 +65,7 @@ def main() -> None:
     RECORDINGS.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     done = {line.split("source_file: ", 1)[1].strip()
-            for f in OUT.glob("*.md") for line in f.read_text().splitlines() if line.startswith("source_file: ")}
+            for f in OUT.glob("*.md") for line in f.read_text(encoding="utf-8").splitlines() if line.startswith("source_file: ")}
     todo = [p for p in RECORDINGS.iterdir() if p.suffix.lower() in EXTS]
     memos_from = CONFIG.get("voice_memos_from")
     if memos_from and VOICE_MEMOS.is_dir():
@@ -101,9 +101,9 @@ def main() -> None:
         (OUT / name).write_text(
             f"---\ntype: source\ncourse: {course}\nrecorded: {when:%Y-%m-%d %H:%M}\n"
             f"length: {stamp(info.duration)}\nsource_file: {path.name}\ntags:\n  - source\n  - lecture\n---\n\n"
-            f"# {course} lecture · {when:%a %b %-d} (transcript)\n\n"
+            f"# {course} lecture · {when:%a %b} {when.day} (transcript)\n\n"
             "Automatic transcript (Whisper, on this computer); names and equations may be misheard. "
-            f"Audio: `{path}`.\n\n" + "\n\n".join(paras) + "\n")
+            f"Audio: `{path}`.\n\n" + "\n\n".join(paras) + "\n", encoding="utf-8")
         print(f"  → {OUT / name}")
 
 

@@ -3,12 +3,12 @@
 Obsidian itself is free. Sync (a paid monthly add-on) only matters if you want your notes on more than one device. On a Mac and iPhone, iCloud Drive does it for free.
 
 ## Mac only (simplest)
-Keep the vault in `~/Study Vault` (the installer's default). Nothing syncs, and nothing needs setting up. Back it up with Time Machine or by copying the folder now and then.
+Keep the vault in `~/Argo-Link` (the installer's default). Nothing syncs, and nothing needs setting up. Back it up with Time Machine or by copying the folder now and then.
 
 ## Mac + iPhone, free, with iCloud
 1. On the iPhone, install Obsidian, open it, and create any vault with **Store in iCloud** turned on. This creates Obsidian's iCloud folder.
-2. On the Mac, wait a minute for iCloud, then run the installer and choose **iCloud Drive, Obsidian folder** (or move an existing Study Vault into iCloud Drive → Obsidian).
-3. On the iPhone, open the Study Vault from Obsidian's vault list.
+2. On the Mac, wait a minute for iCloud, then run the installer and choose **iCloud Drive, Obsidian folder** (or move an existing Argo-Link into iCloud Drive → Obsidian).
+3. On the iPhone, open the Argo-Link vault from Obsidian's vault list.
 
 Notes:
 - The 7am job needs Full Disk Access for `/bin/zsh` when the vault is in iCloud (System Settings → Privacy & Security → Full Disk Access).

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup Guide (fixes for common problems)
+    url: https://github.com/RobinsonArgo/Argo-Link/blob/main/docs/Setup%20Guide.md#if-something-goes-wrong
+    about: Check the troubleshooting table first; most problems have a one-line fix.

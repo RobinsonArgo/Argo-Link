@@ -1,4 +1,4 @@
-"""Claude Code hooks for a Study Vault. Set up in the vault's .claude/settings.json.
+"""Claude Code hooks for an Argo-Link vault. Set up in the vault's .claude/settings.json.
 
     vault_hooks.py guard     # PreToolUse: blocks edits the vault's rules forbid
     vault_hooks.py reindex   # Stop: rebuilds wiki/Index.md if any note changed
@@ -30,7 +30,7 @@ SKIP_DIRS = {".obsidian", ".trash", ".claude"}
 SOURCES_MSG = "raw/Sources holds source documents, which the vault's rules say never to edit."
 SETTINGS_MSG = "Obsidian is open and will overwrite its settings files. Quit Obsidian first."
 
-BASH_SOURCES = re.compile(r"(\b(rm|truncate)\b|\bsed\s+-i|>)[^|;&\n]*raw/Sources")
+BASH_SOURCES = re.compile(r"(\b(rm|del|truncate|Remove-Item|Set-Content)\b|\bsed\s+-i|>)[^|;&\n]*raw[\\/]Sources", re.I)
 BASH_SETTINGS_WRITE = re.compile(r">|\bsed\s+-i|\b(tee|cp|mv|rm|python3?)\b")
 HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
 
@@ -44,6 +44,9 @@ def is_inside(path, folder):
 
 
 def obsidian_is_open():
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Obsidian.exe", "/NH"], capture_output=True, text=True).stdout
+        return "Obsidian.exe" in out
     return subprocess.run(["pgrep", "-x", "Obsidian"], capture_output=True).returncode == 0
 
 
@@ -62,7 +65,7 @@ def bash_problem(command):
     command = HARMLESS_REDIRECT.sub("", command)
     if BASH_SOURCES.search(command):
         return SOURCES_MSG
-    if str(SETTINGS) in command and BASH_SETTINGS_WRITE.search(command) and obsidian_is_open():
+    if (str(SETTINGS) in command or str(SETTINGS).replace("\\", "/") in command) and BASH_SETTINGS_WRITE.search(command) and obsidian_is_open():
         return SETTINGS_MSG
     return None
 
@@ -71,7 +74,7 @@ def guard():
     event = json.load(sys.stdin)
     tool = event.get("tool_name", "")
     tool_input = event.get("tool_input", {})
-    if tool == "Bash":
+    if tool in ("Bash", "PowerShell"):
         problem = bash_problem(tool_input.get("command", ""))
     else:
         file_path = tool_input.get("file_path") or tool_input.get("notebook_path")
@@ -105,7 +108,7 @@ def open_check():
     if os.environ.get("CLAUDE_BACKGROUND_JOB"):
         return
     if not ABOUT.exists() or "{{" in ABOUT.read_text(encoding="utf-8"):
-        say("This Study Vault isn't set up yet. Before anything else, tell the student to type /setup, "
+        say("This Argo-Link isn't set up yet. Before anything else, tell the student to type /setup, "
             "which interviews them and builds their classes, timeline and grades. Then answer their message.")
         return
     LOGS.mkdir(exist_ok=True)

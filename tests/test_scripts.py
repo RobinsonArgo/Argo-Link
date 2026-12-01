@@ -1,4 +1,4 @@
-"""Step 1 tests for the Study Vault Kit, run against a scratch copy of the template vault."""
+"""Step 1 tests for Argo-Link, run against a scratch copy of the template vault."""
 import json
 import os
 import shutil
@@ -9,18 +9,26 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1] / "vault"
 import tempfile
 ROOT = Path(tempfile.mkdtemp(prefix="svk-scripts-"))
-V = ROOT / "Study Vault"
+V = ROOT / "Argo-Link"
 H = V / ".claude/scripts"
 shutil.rmtree(ROOT, ignore_errors=True)
 ROOT.mkdir()
 shutil.copytree(KIT, V)
 ok = True
+# Python 3.10+ can flag default-encoding file access (what breaks on Windows); use uv's 3.12 if this one is older.
+_uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
+PY = [sys.executable] if sys.version_info >= (3, 10) or not os.path.exists(_uv) else [_uv, "run", "--no-project", "--python", "3.12", "python"]
 
 
 def run(*args, stdin="{}", env=None):
     e = dict(os.environ, **(env or {}))
     e.pop("CLAUDE_BACKGROUND_JOB", None) if not env else None
-    return subprocess.run([sys.executable, *map(str, args)], input=stdin, capture_output=True, text=True, env=e).stdout
+    # Fail on any file read or write that relies on the system's default encoding (cp1252 on Windows).
+    r = subprocess.run([*PY, "-X", "warn_default_encoding", "-W", "error::EncodingWarning", *map(str, args)],
+                       input=stdin, capture_output=True, text=True, env=e)
+    if "EncodingWarning" in r.stderr:
+        check(f"{Path(str(args[0])).name} uses UTF-8 explicitly", False, r.stderr[-300:])
+    return r.stdout
 
 
 def check(name, cond, detail=""):
@@ -57,6 +65,11 @@ out = run(H / "vault_links.py")
 check("link checker finds the one-way link", "PHYS 101" in out and "Kinematics" in out, out)
 (V / "wiki/Concepts/Kinematics.md").write_text("---\ntype: concept\n---\n# Kinematics\nMotion without forces. Used in [[PHYS 101]].\n")
 check("link checker passes once linked back", "0 one-way link(s)" in run(H / "vault_links.py"))
+check("guard blocks PowerShell Remove-Item of a source (Windows)", "deny" in run(H / "vault_hooks.py", "guard", stdin=ev("PowerShell", command=f"Remove-Item '{str(src).replace('/', chr(92))}'")))
+out = run(H / "claude_usage.py")
+usage = (V / "Claude Usage.md").read_text(encoding="utf-8")
+check("usage tracker writes its note", "# Claude Usage" in usage and "Wrote Claude Usage.md" in out, out[-200:])
+check("no Windows-incompatible date formats in scripts", not any("%-" in l and "Windows can't" not in l for f in H.glob("*.py") for l in f.read_text(encoding="utf-8").splitlines()))
 check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
 print("\nALL PASS" if ok else "\nSOME FAILED")
 sys.exit(0 if ok else 1)

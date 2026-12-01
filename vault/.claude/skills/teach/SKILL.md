@@ -1,6 +1,6 @@
 ---
 name: teach
-description: Teach the student a topic through a probe, plan and teach session with quizzes and by-hand problems, saved as a lesson note in the Study Vault. Use when the student runs /teach or asks to be taught, to learn or understand a topic, or to go over material for an exam. Not for quick factual questions, or for producing notes or study guides the student didn't ask to work through.
+description: Teach the student a topic through a probe, plan and teach session with quizzes and by-hand problems, saved as a lesson note in the Argo-Link vault. Use when the student runs /teach or asks to be taught, to learn or understand a topic, or to go over material for an exam. Not for quick factual questions, or for producing notes or study guides the student didn't ask to work through.
 ---
 
 # Teach

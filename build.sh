@@ -1,16 +1,31 @@
 #!/bin/zsh
-# Builds dist/Study Vault Kit/ (and a .zip) to copy onto a flash drive or send.
+# Builds two downloads, one per system, each as a folder and a .zip:
+#   dist/Argo-Link for Mac/      (Install Argo-Link.command)
+#   dist/Argo-Link for Windows/  (Install Argo-Link.cmd)
 # Only the files a student needs: no PLAN.md, no logs, no build files.
 set -e
 KIT="${0:A:h}"
-OUT="$KIT/dist/Study Vault Kit"
+VER="$(cat "$KIT/VERSION")"
 rm -rf "$KIT/dist"
-mkdir -p "$OUT"
-rsync -a --exclude "logs/*" --exclude ".DS_Store" "$KIT/vault" "$KIT/docs" "$OUT/"  # tests/ and PLAN.md stay out
-mkdir -p "$OUT/vault/.claude/scripts/logs"
-cp "$KIT/install.sh" "$KIT/Install Study Vault.command" "$KIT/README.md" "$KIT/VERSION" "$OUT/"
-chmod +x "$OUT/install.sh" "$OUT/Install Study Vault.command"
-(cd "$KIT/dist" && ditto -c -k --sequesterRsrc --keepParent "Study Vault Kit" "Study Vault Kit $(cat "$KIT/VERSION").zip")
-print "Built: $OUT"
-print "Zip:   $KIT/dist/Study Vault Kit $(cat "$KIT/VERSION").zip"
-print "For a flash drive: copy the 'Study Vault Kit' folder onto it."
+
+build() {  # build <Mac|Windows> <files to leave out of the vault...> -- <top-level files>
+  local name="Argo-Link for $1"; shift
+  local out="$KIT/dist/$name" excludes=()
+  while [[ "$1" != "--" ]]; do excludes+=(--exclude "$1"); shift; done; shift
+  mkdir -p "$out"
+  rsync -a --exclude "logs/*" --exclude ".DS_Store" "${excludes[@]}" "$KIT/vault" "$KIT/docs" "$out/"  # tests/ and PLAN.md stay out
+  mkdir -p "$out/vault/.claude/scripts/logs"
+  for f in "$@" README.md VERSION; do cp "$KIT/$f" "$out/"; done
+  print "Built: $out"
+}
+
+build Mac "settings.windows.json" "run_todo.ps1" ".mcp.windows.json" -- install.sh "Install Argo-Link.command" obsidian-plugins.txt
+chmod +x "$KIT/dist/Argo-Link for Mac/install.sh" "$KIT/dist/Argo-Link for Mac/Install Argo-Link.command"
+build Windows "run_todo.sh" -- install.ps1 "Install Argo-Link.cmd" obsidian-plugins.txt
+# Windows gets only its own hook settings (uv instead of python3, which Windows lacks) and MCP config (npx through cmd /c).
+W="$KIT/dist/Argo-Link for Windows"
+mv -f "$W/vault/.claude/settings.windows.json" "$W/vault/.claude/settings.json"
+mv -f "$W/vault/.mcp.windows.json" "$W/vault/.mcp.json"
+for s in Mac Windows; do (cd "$KIT/dist" && ditto -c -k --sequesterRsrc --keepParent "Argo-Link for $s" "Argo-Link for $s $VER.zip"); done
+print "Zips:  $KIT/dist/Argo-Link for Mac $VER.zip and ...for Windows $VER.zip"
+print "For a flash drive: copy the folder for that computer's system onto it (or both)."

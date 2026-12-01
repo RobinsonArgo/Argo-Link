@@ -1,0 +1,182 @@
+# Argo-Link installer (Windows). Double-click "Install Argo-Link.cmd", or run:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+# Safe to run again: it never overwrites your notes, and on an existing vault it only
+# refreshes the kit's own files in .claude\.
+#
+# Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n),
+# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n). SV_NO_TASK=1 skips registering
+# the 7am task. SV_HOME replaces your user folder (for testing).
+$ErrorActionPreference = "Stop"
+$Kit = $PSScriptRoot
+$UserHome = if ($env:SV_HOME) { $env:SV_HOME } else { $env:USERPROFILE }
+$Version = if (Test-Path "$Kit\VERSION") { (Get-Content "$Kit\VERSION" -Raw).Trim() } else { "dev" }
+$Bin = Join-Path $env:USERPROFILE ".local\bin"
+$NodeDir = Join-Path $env:USERPROFILE ".local\node"
+$env:PATH = "$Bin;$NodeDir;$env:PATH"
+
+function Ask([string]$Question, [string]$Default, [string]$Preset) {
+  if ($Preset) {
+    $v = [Environment]::GetEnvironmentVariable($Preset)
+    if ($v) { Write-Host "$Question $v"; return $v }
+  }
+  $r = Read-Host $Question
+  if ([string]::IsNullOrWhiteSpace($r)) { return $Default } else { return $r }
+}
+function Yes([string]$Answer) { return $Answer -match '^[yY]' }
+function Write-Utf8([string]$Path, [string]$Text) { [IO.File]::WriteAllText($Path, $Text) }  # UTF-8, no BOM
+
+Write-Host "`nArgo-Link $Version`n" -ForegroundColor Cyan
+
+# 1. Claude Code
+$Claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+if (-not $Claude -and (Test-Path "$Bin\claude.exe")) { $Claude = "$Bin\claude.exe" }
+if (-not $Claude) {
+  Write-Host "Claude Code isn't installed. It needs a paid Claude plan (Pro or Max) or an Anthropic Console account."
+  if (Yes (Ask "Install it now with Anthropic's official installer? [Y/n]" "y" "SV_INSTALL_CLAUDE")) {
+    Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+    $Claude = "$Bin\claude.exe"
+  } else { Write-Host "Install Claude Code first (docs\Setup Guide.md), then run this again."; exit 1 }
+}
+Write-Host "OK  Claude Code: $Claude"
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+  Write-Host "    Tip: Git for Windows (https://git-scm.com/downloads/win) is optional, but lets Claude Code use its Bash tool."
+}
+
+# 2. uv and Python: the vault's scripts are Python, and Windows doesn't include it
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+  Write-Host "Installing uv, a small free tool that brings its own Python for the vault's scripts..."
+  Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
+}
+& uv python install 3.12 | Out-Null
+Write-Host "OK  uv and Python 3.12"
+
+# 3. Obsidian (free; no paid Sync needed)
+$ObsidianPaths = @("$env:LOCALAPPDATA\Programs\Obsidian\Obsidian.exe", "$env:LOCALAPPDATA\Obsidian\Obsidian.exe", "$env:ProgramFiles\Obsidian\Obsidian.exe")
+$Obsidian = $ObsidianPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $Obsidian) {
+  Write-Host "Obsidian isn't installed."
+  if (Yes (Ask "Install Obsidian (free, about 340 MB) from its official GitHub releases? [Y/n]" "y" "SV_INSTALL_OBSIDIAN")) {
+    try {
+      $release = Invoke-RestMethod "https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest"
+      $asset = $release.assets | Where-Object { $_.name -match '^Obsidian-[\d.]+\.exe$' } | Select-Object -First 1
+      $exe = Join-Path $env:TEMP $asset.name
+      Write-Host "Downloading $($asset.browser_download_url)"
+      Invoke-WebRequest $asset.browser_download_url -OutFile $exe -UseBasicParsing
+      Start-Process $exe -ArgumentList "/S" -Wait  # silent install, just for this user
+      Remove-Item $exe -ErrorAction SilentlyContinue
+      $Obsidian = $ObsidianPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+      Write-Host "OK  Obsidian installed"
+    } catch {
+      Write-Host "Couldn't install Obsidian automatically. Get it from https://obsidian.md/download instead."
+      Start-Process "https://obsidian.md/download"
+    }
+  } else { Write-Host "Get Obsidian later from https://obsidian.md/download (it's free)." }
+} else { Write-Host "OK  Obsidian" }
+
+# 4. Where the vault goes
+$Default = Join-Path $UserHome "Argo-Link"
+$Vault = if ($env:SV_VAULT) { $env:SV_VAULT } else { Ask "`nWhere should your vault go? Press Enter for $Default, or type a full path:" $Default "" }
+
+# 5. Copy the vault (robocopy exit codes below 8 mean success)
+if (Test-Path "$Vault\.claude\scripts\vault_hooks.py") {
+  Write-Host "`nUpdating the kit's files in your existing vault (your notes stay as they are)."
+  robocopy "$Kit\vault\.claude" "$Vault\.claude" /E /XD logs /XF config.json /NFL /NDL /NJH /NJS /NP | Out-Null
+} else {
+  Write-Host "`nCreating your vault at $Vault"
+  New-Item -ItemType Directory -Force $Vault | Out-Null
+  robocopy "$Kit\vault" $Vault /E /XC /XN /XO /XD obsidian-config /NFL /NDL /NJH /NJS /NP | Out-Null
+  if (-not (Test-Path "$Vault\.obsidian")) { Copy-Item "$Kit\vault\obsidian-config" "$Vault\.obsidian" -Recurse }
+}
+if ($LASTEXITCODE -ge 8) { Write-Host "Copying the vault failed (robocopy code $LASTEXITCODE)."; exit 1 }
+# Windows uses its own hook settings and To Do job; remove the Mac versions.
+if (Test-Path "$Vault\.claude\settings.windows.json") { Move-Item -Force "$Vault\.claude\settings.windows.json" "$Vault\.claude\settings.json" }
+Remove-Item "$Vault\.claude\scripts\run_todo.sh" -ErrorAction SilentlyContinue
+# MCP servers (Context7, Playwright): Windows runs npx through cmd /c, so it has its own copy.
+$McpSrc = if (Test-Path "$Kit\vault\.mcp.windows.json") { "$Kit\vault\.mcp.windows.json" } else { "$Kit\vault\.mcp.json" }
+if (-not (Test-Path "$Vault\.mcp.json") -or (Test-Path "$Vault\.mcp.windows.json")) { Copy-Item -Force $McpSrc "$Vault\.mcp.json" }
+Remove-Item "$Vault\.mcp.windows.json" -ErrorAction SilentlyContinue
+Write-Host "OK  Vault ready"
+
+# 5b. Obsidian plugins the vault turns on (obsidian-plugins.txt), downloaded the way Obsidian does:
+# the GitHub release matching the version in each plugin's manifest. Plugins already there are kept.
+if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Path "$Kit\obsidian-plugins.txt")) {
+  $enabled = if (Test-Path "$Vault\.obsidian\community-plugins.json") { Get-Content "$Vault\.obsidian\community-plugins.json" -Raw | ConvertFrom-Json } else { @() }
+  $got = 0
+  foreach ($line in Get-Content "$Kit\obsidian-plugins.txt") {
+    if ($line -match '^\s*(#|$)') { continue }
+    $id, $repo = $line.Trim() -split '\s+'
+    $dir = "$Vault\.obsidian\plugins\$id"
+    if ((Test-Path "$dir\main.js") -or ($enabled -notcontains $id)) { continue }
+    try {
+      # raw.githubusercontent.com sends text/plain, so parse the JSON explicitly.
+      $ver = ((Invoke-WebRequest "https://raw.githubusercontent.com/$repo/HEAD/manifest.json" -UseBasicParsing).Content | ConvertFrom-Json).version
+      $base = "https://github.com/$repo/releases/download/$ver"
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      Invoke-WebRequest "$base/main.js" -OutFile "$dir\main.js" -UseBasicParsing
+      Invoke-WebRequest "$base/manifest.json" -OutFile "$dir\manifest.json" -UseBasicParsing
+      try { Invoke-WebRequest "$base/styles.css" -OutFile "$dir\styles.css" -UseBasicParsing } catch { }
+      $got++
+    } catch {
+      Remove-Item "$dir\main.js" -ErrorAction SilentlyContinue
+      Write-Host "    Couldn't download the $id plugin. Add it later: Obsidian > Settings > Community plugins > Browse."
+    }
+  }
+  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw)"
+}
+
+# 6. The 7am To Do job (optional)
+$Daily = $false
+if (Yes (Ask "`nEvery morning at 7, a background job can roll your To Do list forward. Set it up? [Y/n]" "y" "SV_DAILY")) {
+  $Daily = $true
+  if (-not $env:SV_NO_TASK) {
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" `
+      -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Vault\.claude\scripts\run_todo.ps1`""
+    $triggers = @((New-ScheduledTaskTrigger -Daily -At 7am), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+    Register-ScheduledTask -TaskName "ArgoLinkTodo" -Action $action -Trigger $triggers -Settings $settings -Force | Out-Null
+    Write-Host "OK  7am job on (Task Scheduler: ArgoLinkTodo)"
+  } else { Write-Host "OK  7am job skipped (test mode)" }
+}
+
+# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages). Optional.
+if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
+  Write-Host "`nPlaywright (lets Claude open web pages in its own browser) needs Node.js, a free tool."
+  if (Yes (Ask "Install Node.js just for you (no admin needed)? [Y/n]" "y" "SV_NODE")) {
+    try {
+      $nv = ((Invoke-RestMethod https://nodejs.org/dist/index.json) | Where-Object { $_.lts } | Select-Object -First 1).version
+      $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
+      $file = "node-$nv-win-$arch.zip"
+      $zip = Join-Path $env:TEMP $file
+      Invoke-WebRequest "https://nodejs.org/dist/$nv/$file" -OutFile $zip -UseBasicParsing
+      $sums = (Invoke-WebRequest "https://nodejs.org/dist/$nv/SHASUMS256.txt" -UseBasicParsing).Content
+      $want = ($sums -split "`n" | Where-Object { $_ -match " $([regex]::Escape($file))$" }) -split '\s+' | Select-Object -First 1
+      if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw "checksum mismatch" }
+      $tmp = Join-Path $env:TEMP "node-unzip"
+      Remove-Item -Recurse -Force $tmp, $NodeDir -ErrorAction SilentlyContinue
+      Expand-Archive $zip -DestinationPath $tmp
+      Move-Item (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName $NodeDir
+      Remove-Item -Recurse -Force $tmp, $zip -ErrorAction SilentlyContinue
+      $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+      if ($userPath -notlike "*$NodeDir*") { [Environment]::SetEnvironmentVariable("Path", "$NodeDir;$userPath", "User") }
+      Write-Host "OK  Node.js $nv"
+    } catch {
+      Write-Host "Couldn't install Node.js ($($_.Exception.Message)). Playwright stays off until you install it from https://nodejs.org (LTS)."
+    }
+  }
+}
+
+# 7. Record what was installed, and add a Desktop launcher
+$Info = @{ kit_version = $Version; installed = (Get-Date -Format "yyyy-MM-dd"); vault = $Vault; daily_job = $Daily; platform = "windows" } | ConvertTo-Json
+Write-Utf8 "$Vault\.claude\scripts\install.json" $Info
+$Desktop = if ($env:SV_HOME) { Join-Path $UserHome "Desktop" } else { [Environment]::GetFolderPath("Desktop") }
+New-Item -ItemType Directory -Force $Desktop | Out-Null
+Write-Utf8 (Join-Path $Desktop "Argo-Link.cmd") "@echo off`r`nrem Opens Claude Code in your Argo-Link vault.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ncd /d `"$Vault`"`r`n`"$Claude`"`r`n"
+Write-Host "OK  Desktop launcher: Argo-Link (right-click it > Pin to Start or Show more options > Pin to taskbar)"
+
+Write-Host "`nAll set. Next:" -ForegroundColor Cyan
+Write-Host "  1. Open Obsidian > Open folder as vault > choose: $Vault"
+Write-Host "  2. Drop your syllabi into the vault's raw\Inbox folder."
+Write-Host "  3. Double-click Argo-Link on your Desktop, log in to Claude the first time, then type /setup"
+Write-Host "  Help: docs\Setup Guide.md in this kit, and How to Use in your vault."
+if ($Obsidian -and -not $env:SV_VAULT) { Start-Process $Obsidian }
+exit 0
