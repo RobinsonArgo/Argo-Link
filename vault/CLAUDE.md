@@ -55,6 +55,12 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - Check facts and citations against the text (the student's copy in `raw/Sources`, or a reliable edition online); mark a citation "approx." if unsure, and never invent a quote.
 - These are study aids. Never write journal entries, essay theses or brainstorming for an assignment that bans AI.
 
+**Sort my brain dump** (the student talked or typed out raw thoughts):
+- Find what's new: audio they AirDropped or saved to Downloads (`.m4a`, `.mp3`, `.wav`, `.mov`, usually "New Recording…"), files they name, and lines under `## Unsorted` in `Brain Dump.md`. Never pick up other voice memos.
+- Transcribe audio with `uv run .claude/scripts/transcribe.py --dump "<file>"…`; each becomes `raw/Brain Dumps/<date time> Brain dump (transcript).md`, and finished files are skipped. Then move the audio to the Trash.
+- Sort every thought: tasks and deadlines into To Do on the right day (check real deadlines in Canvas or email first); ideas and plans into the note they belong in, created if needed and linked both ways; questions answered in the chat.
+- Set the transcript's `status: sorted` with a `## Sorted into` list of links; move typed lines from Unsorted to Sorted the same way. Tell the student where each thought went, and ask about anything unclear instead of guessing.
+
 **Process my lectures:**
 - If the student AirDropped or downloaded a recording, move new audio files (`.m4a`, `.mp3`, `.wav`, `.mp4`, `.mov`) from the Downloads folder into the recordings folder in `.claude/scripts/config.json` first.
 - Run `uv run .claude/scripts/transcribe.py`. It skips iPhone Voice Memos that are copies of a file already in the recordings folder.

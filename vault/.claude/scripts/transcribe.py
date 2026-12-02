@@ -11,6 +11,10 @@ Picks up audio/video files in the recordings folder from config.json, plus
 iPhone Voice Memos synced through iCloud that were recorded during a class time
 (only from the date in config.json on, so personal memos are never touched).
 Each one becomes raw/Sources/Lectures/<date> <class> (transcript).md.
+
+Brain dumps: transcribe exactly the files you name, never anything else:
+    uv run <vault>/.claude/scripts/transcribe.py --dump <audio file>...
+Each becomes raw/Brain Dumps/<date time> Brain dump (transcript).md, marked unsorted.
 """
 import datetime as dt
 import json
@@ -71,7 +75,55 @@ def stamp(seconds: float) -> str:
     return str(dt.timedelta(seconds=int(seconds)))
 
 
+def paragraphs(segments) -> list[str]:
+    """One paragraph per ~minute of speech, each starting with its time."""
+    paras, cur, cur_start = [], [], None
+    for s in segments:
+        if cur_start is None:
+            cur_start = s.start
+        cur.append(s.text.strip())
+        if s.end - cur_start >= 60:
+            paras.append(f"**[{stamp(cur_start)}]** " + " ".join(cur))
+            cur, cur_start = [], None
+    if cur:
+        paras.append(f"**[{stamp(cur_start)}]** " + " ".join(cur))
+    return paras
+
+
+def dump(files: list[str], model_name: str) -> None:
+    """Transcribe the voice notes the student hands over into raw/Brain Dumps, for Claude to sort."""
+    out = VAULT / "raw/Brain Dumps"
+    out.mkdir(parents=True, exist_ok=True)
+    done = {line.split("source_file: ", 1)[1].strip()
+            for f in out.glob("*.md") for line in f.read_text(encoding="utf-8").splitlines() if line.startswith("source_file: ")}
+    paths = [Path(f).expanduser() for f in files]
+    missing = [p for p in paths if not p.is_file()]
+    for p in missing:
+        print(f"Not found: {p}")
+    todo = [p for p in paths if p.is_file() and p.suffix.lower() in EXTS and p.name not in done]
+    if not todo:
+        print("Nothing new to transcribe" + (" (already done)" if paths and not missing else ""))
+        return
+    model = WhisperModel(model_name, device="cpu", compute_type="int8")
+    for path in todo:
+        when = start_time(path)
+        print(f"Transcribing {path.name} ({when:%a %b %d %H:%M})...", flush=True)
+        segments, info = model.transcribe(str(path), vad_filter=True)
+        name = f"{when:%Y-%m-%d %H%M} Brain dump (transcript).md"
+        (out / name).write_text(
+            f"---\ntype: source\nrecorded: {when:%Y-%m-%d %H:%M}\nlength: {stamp(info.duration)}\n"
+            f"source_file: {path.name}\nstatus: unsorted\ntags:\n  - source\n  - brain-dump\n---\n\n"
+            f"# Brain dump · {when:%a %b} {when.day}, {when:%H:%M} (transcript)\n\n"
+            "Automatic transcript (Whisper, on this computer); words may be misheard. "
+            f"Audio: `{path}`.\n\n" + "\n\n".join(paragraphs(segments)) + "\n", encoding="utf-8")
+        print(f"  → {out / name}")
+
+
 def main() -> None:
+    if "--dump" in sys.argv:
+        i = sys.argv.index("--dump")
+        dump(sys.argv[i + 1:], sys.argv[1] if i > 1 else "small.en")
+        return
     RECORDINGS.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     done = {line.split("source_file: ", 1)[1].strip()
@@ -98,16 +150,7 @@ def main() -> None:
         course = guess_class(when)
         print(f"Transcribing {path.name} ({course}, {when:%a %b %d %H:%M})...", flush=True)
         segments, info = model.transcribe(str(path), vad_filter=True)
-        paras, cur, cur_start = [], [], None
-        for s in segments:  # one paragraph per ~minute, each with its start time
-            if cur_start is None:
-                cur_start = s.start
-            cur.append(s.text.strip())
-            if s.end - cur_start >= 60:
-                paras.append(f"**[{stamp(cur_start)}]** " + " ".join(cur))
-                cur, cur_start = [], None
-        if cur:
-            paras.append(f"**[{stamp(cur_start)}]** " + " ".join(cur))
+        paras = paragraphs(segments)
         name = f"{when:%Y-%m-%d} {course} (transcript).md"
         n = 2
         while (OUT / name).exists():

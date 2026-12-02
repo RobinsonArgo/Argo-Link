@@ -39,6 +39,7 @@ for try in 1 2 3; do
   LINES=$(wc -l < "$LOG")
   # Stop a hung run after 30 min, so one bad morning can't block the job for days.
   perl -e 'alarm shift; exec @ARGV' 1800 claude -p "$PROMPT" \
+    --model claude-sonnet-5-5 \
     --permission-mode acceptEdits \
     --allowedTools "Read" "Edit" "Glob" "Grep" \
       "mcp__claude_ai_Google_Calendar__list_events" \

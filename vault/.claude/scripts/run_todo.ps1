@@ -29,7 +29,7 @@ $PromptFile = Join-Path $Scripts "logs\todo-prompt-$Day.txt"
 $Prompt = "Today is $(Get-Date -Format 'dddd, MMMM d, yyyy') ($Day).`n`n" + (Get-Content (Join-Path $Scripts "todo-prompt.md") -Raw -Encoding UTF8)
 [IO.File]::WriteAllText($PromptFile, $Prompt)
 $Claude = Join-Path $env:USERPROFILE ".local\bin\claude.exe"
-$ClaudeArgs = @("-p", "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Edit", "Glob", "Grep",
+$ClaudeArgs = @("-p", "--model", "claude-sonnet-5-5", "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Edit", "Glob", "Grep",
   "mcp__claude_ai_Google_Calendar__list_events", "mcp__claude_ai_Gmail__search_threads", "mcp__claude_ai_Gmail__get_thread")
 $Out = Join-Path $Scripts "logs\todo-$Day.out.txt"
 # Calendar and Gmail (claude.ai connectors) can take a while to connect after the PC wakes. Before each try,

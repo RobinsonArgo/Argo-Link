@@ -25,6 +25,7 @@ Everything Argo-Link does for you, and what to say to make it happen. You talk t
 | **/teach** *topic* | A lesson that finds what you know, plans, teaches and quizzes you | `output/Lessons` |
 | **update my grades** | Reads your Canvas scores and recomputes what you need for your goal | [[Grades]] |
 | **process my lectures** | Moves in new recordings, transcribes them on your computer, writes notes into the right chapter with the numbers checked | your class notes |
+| **sort my brain dump** | Transcribes a voice memo you AirDropped (on your computer) or reads [[Brain Dump]], then puts each thought where it belongs: tasks into To Do, ideas into the right notes | where each thought went |
 | **notes on** *a reading* | An in-depth reading note: section by section, key figures and terms, passages worth marking | your class notes |
 | **make flashcards for** *topic* | Flashcards you review with Spaced Repetition | a study guide |
 | **run my AI comparisons** | After you hand work in: the AI's own attempt, then your grade vs. the AI's, emailed to you | [[AI Comparisons]] |
