@@ -16,6 +16,17 @@ Everything Claude can do in this vault, and how to start it. Type a slash comman
 | **/teach** | A lesson: finds what you already know, plans a path, teaches with quizzes and by-hand problems, and ends when you can do it alone | `/teach <topic>`, "teach me…" | `output/Lessons` |
 | **/guide** | A step-by-step walkthrough of one problem: what it asks, the plan, every step with why it works (worked math folded so you can try first). **You do the last step.** Graded homework gets a similar practice problem instead, and work your class bans AI for is refused | `/guide`, "walk me through this" | `output/Study Guides/<class>` |
 
+### Obsidian's official skills (added by the installer)
+From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills). Claude uses them by itself when the task needs them.
+
+| Skill | What it does |
+| --- | --- |
+| obsidian-markdown | Writes proper Obsidian notes: links, embeds, callouts, properties |
+| obsidian-bases | Builds `.base` table and card views of your notes |
+| json-canvas | Makes and edits Canvas boards (mind maps, flowcharts) |
+| obsidian-cli | Works with the vault through Obsidian's command line |
+| defuddle | Turns a web page into clean Markdown |
+
 ## Commands
 | Command | What it does |
 | --- | --- |

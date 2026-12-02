@@ -38,6 +38,18 @@ if (-not $Claude) {
   } else { Write-Host "Install Claude Code first (docs\Setup Guide.md), then run this again."; exit 1 }
 }
 Write-Host "OK  Claude Code: $Claude"
+# 1b. Obsidian's official skills for Claude Code (Obsidian Markdown, Bases, Canvas, the Obsidian CLI, Defuddle), from obsidianmd/obsidian-skills
+if ($env:SV_OBSIDIAN_SKILLS -ne "n") {
+  try {
+    $have = (& $Claude plugin list 2>$null | Out-String) -match "obsidian@obsidian-skills"
+    if ($have) { Write-Host "OK  Obsidian skills for Claude Code: already added" }
+    else {
+      & $Claude plugin marketplace add obsidianmd/obsidian-skills *> $null
+      & $Claude plugin install obsidian@obsidian-skills *> $null
+      if ($LASTEXITCODE -eq 0) { Write-Host "OK  Obsidian skills for Claude Code" } else { throw "failed" }
+    }
+  } catch { Write-Host "    Couldn't add Obsidian's skills. Later, in Claude Code, type: /plugin marketplace add obsidianmd/obsidian-skills" }
+}
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
   Write-Host "    Tip: Git for Windows (https://git-scm.com/downloads/win) is optional, but lets Claude Code use its Bash tool."
 }
@@ -87,6 +99,11 @@ if (Test-Path "$Vault\.claude\scripts\vault_hooks.py") {
   robocopy "$Kit\vault" $Vault /E /XC /XN /XO /XD obsidian-config /NFL /NDL /NJH /NJS /NP | Out-Null
   if (-not (Test-Path "$Vault\.obsidian")) { Copy-Item "$Kit\vault\obsidian-config" "$Vault\.obsidian" -Recurse }
 }
+# Newer Obsidian hides the ribbon (the icon strip on the far left) in new vaults. Vaults installed before the kit
+# set it get the kit's appearance (ribbon on, Rho Zero theme), but only if they have no appearance settings of their own.
+if ((Test-Path "$Vault\.obsidian") -and -not (Test-Path "$Vault\.obsidian\appearance.json")) {
+  Copy-Item "$Kit\vault\obsidian-config\appearance.json" "$Vault\.obsidian\appearance.json"
+}
 if ($LASTEXITCODE -ge 8) { Write-Host "Copying the vault failed (robocopy code $LASTEXITCODE)."; exit 1 }
 # Windows uses its own hook settings and To Do job; remove the Mac versions.
 if (Test-Path "$Vault\.claude\settings.windows.json") { Move-Item -Force "$Vault\.claude\settings.windows.json" "$Vault\.claude\settings.json" }
@@ -121,7 +138,7 @@ if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Pa
       Write-Host "    Couldn't download the $id plugin. Add it later: Obsidian > Settings > Community plugins > Browse."
     }
   }
-  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula)"
+  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy)"
 }
 # 5c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
 if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Path "$Kit\obsidian-themes.txt")) {

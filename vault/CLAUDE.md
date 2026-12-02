@@ -9,13 +9,14 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | --- | --- | --- |
 | Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use, Find Your Way (navigation guide), Skills and Commands (every skill and command; update it when adding one) | Both |
 | `raw/Inbox` | New material: syllabi, handouts, photos | The student adds; Claude files it into `raw/Sources` after reading it, when asked |
+| `raw/Clippings` | Web pages saved with Obsidian Web Clipper | The clipper adds; on "file my clippings", Claude links each one to its class or topic and pulls the useful parts into notes. Clippings stay as saved |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |
 | `wiki/Courses` | One hub note per class | Claude, except "My notes" |
 | `wiki/Concepts` | One note per idea that shows up in more than one place | Claude |
 | `wiki/Planning` | Degree, schedule, applications | Claude |
 | `output/` | Study guides, lessons, session notes, AI comparisons | Claude |
-| `templates/` | Course, Concept, Reading and Session note templates | Leave alone |
+| `templates/` | Course, Concept, Reading, Session and Year in Review note templates, plus Web Clipper templates | Leave alone |
 
 **The test for a new note:** is it source material (`raw`), lasting knowledge (`wiki`), or something made for a specific use (`output`)?
 

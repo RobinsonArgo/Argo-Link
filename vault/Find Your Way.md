@@ -32,6 +32,7 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | `raw/Inbox` | New stuff: syllabi, handouts, photos | **drop files here**, then ask Claude to file them |
 | `raw/Sources` | The original documents and lecture transcripts | read them, but don't edit (Claude won't either) |
 | `raw/Attachments` | Assignment PDFs linked from To Do | open them from the task |
+| `raw/Clippings` | Web pages you saved with Web Clipper (YouTube, Wikipedia, arXiv…) | say *"file my clippings"* |
 | `wiki/Courses` | One hub note per class | start here for anything about a class |
 | `wiki/Concepts` | Ideas that show up in more than one class | follow links into them |
 | `wiki/Planning` | Degree plan, schedules, applications | plan ahead |
@@ -54,6 +55,9 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | See how notes connect | **Graph view** (the ribbon of icons down the far left edge, or "Open graph view" from the command palette) |
 | See your vault as a galaxy | **Rho Network**: notes orbit as planets and the sky reacts as you write (ribbon icon, desktop only) |
 | See your vault as a 3D constellation | **Nebula**: each folder is an orbit ring, each note a star, each link a line of light (ribbon icon) |
+| Save a web page as a note | **Obsidian Web Clipper** browser extension with the templates in `templates/Web Clipper` (see [[About these templates]]) |
+| Look back on your year | New note from `templates/Year in Review` (Steph Ango's 40 questions) |
+| See your vault as a brain and body | **Bright Anatomy**: classes and study notes light up the brain, your most-connected notes become the spine, links run like nerves (brain-circuit ribbon icon; areas in Settings → Bright Anatomy) |
 | Open a folded box (hints, worked steps, answers) | click its title |
 | Add a note to Bookmarks | right-click its tab → **Bookmark**, or "Bookmark…" in the command palette |
 

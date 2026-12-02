@@ -81,7 +81,9 @@ else:
 (V / "To Do.md").write_text("MY OWN TODO\n", encoding="utf-8")
 (V / ".obsidian/app.json").write_text('{"mine": true}', encoding="utf-8")
 (V / ".claude/scripts/open-prompt.md").write_text("OLD", encoding="utf-8")
+(V / ".obsidian/appearance.json").unlink()  # like a vault installed before the kit set the ribbon
 r = install()
+check("update restores the ribbon setting when missing", '"showRibbon": true' in (V / ".obsidian/appearance.json").read_text(encoding="utf-8") if (V / ".obsidian/appearance.json").exists() else False)
 check("second run exits 0 in update mode", r.returncode == 0 and "Updating the kit's files" in r.stdout, r.stdout[-400:] + r.stderr[-400:])
 check("notes untouched on update", (V / "To Do.md").read_text(encoding="utf-8") == "MY OWN TODO\n")
 check("Obsidian settings kept on update", (V / ".obsidian/app.json").read_text(encoding="utf-8") == '{"mine": true}')

@@ -11,3 +11,5 @@ obsidian-excalidraw-plugin zsviczian/obsidian-excalidraw-plugin
 rho-network clowsuzu/rho-network
 # Nebula isn't in Obsidian's official list yet (it's a beta, installed the way BRAT does: from its GitHub release).
 nebula 7evyr/obsidian-nebula
+# Bright Anatomy is Argo-Link's own plugin (your vault as a 3D brain and body), installed from its GitHub release.
+bright-anatomy RobinsonArgo/Bright-Anatomy

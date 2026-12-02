@@ -55,6 +55,7 @@ check("install.json records the 7am job", info["daily_job"] is True and info["va
 (V / ".claude/scripts/config.json").write_text('{"classes": [{"name": "X", "days": "M", "start": "09:00"}]}')
 (V / ".obsidian/app.json").write_text('{"mine": true}')
 (V / ".claude/scripts/open-prompt.md").write_text("OLD")
+(V / ".obsidian/appearance.json").unlink()  # like a vault installed before the kit set the ribbon
 r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=env, capture_output=True, text=True)
 check("second run exits 0 in update mode", r.returncode == 0 and "Updating the kit's files" in r.stdout, r.stdout[-300:])
 check("notes untouched on update", (V / "To Do.md").read_text() == "MY OWN TODO\n")

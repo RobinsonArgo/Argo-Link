@@ -13,7 +13,7 @@ Every step, with a check after each one. If a check doesn't match, use the table
 
 ## 2. Open the vault in Obsidian (1 min)
 Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
-- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 9 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
+- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 10 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
 
 ## 3. Connect Gmail, Calendar, Drive and Chrome (3 min)
 - Go to claude.ai → Settings → Connectors: connect **Gmail**, **Google Calendar** and **Google Drive** (free with the Claude plan; sign in with the school Google account if school email is Gmail).
@@ -27,6 +27,9 @@ Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. Whe
 
 ## 3b. Add your syllabi (2 min)
 Drag your syllabi (PDF, Word or screenshots) into the vault's `raw/Inbox` folder, in Finder, File Explorer or Obsidian's sidebar.
+
+## 3c. Optional: save web pages (2 min)
+Install **Obsidian Web Clipper** ([obsidian.md/clipper](https://obsidian.md/clipper)), then in its settings → **Templates** → **Import**, pick the `.json` files in your vault's `templates/Web Clipper` folder. Clipped pages go to `raw/Clippings`.
 
 ## 4. Run /setup (10 min)
 Double-click **Argo-Link** on your Desktop. The first time, a browser window asks you to log in to Claude; then say yes to trusting the folder. Type **/setup** and answer its questions.
@@ -44,6 +47,7 @@ Open Argo-Link from your Desktop, Dock or taskbar. The first session each day su
 | Windows: the 7am job didn't run | Open Task Scheduler → ArgoLinkTodo → History, and read today's `todo-…log` in `.claude\scripts\logs`. The PC must be on and logged in; it also runs when you log in. |
 | `/mcp` shows playwright failed | Node.js is missing. Run the installer again and say yes to Node.js, then reopen Argo-Link. |
 | `/mcp` shows context7 or playwright waiting for approval | Type `/mcp`, pick the server and approve it. |
+| No icon strip (ribbon) down the left edge, so no Graph view, Rho Network, Nebula or Bright Anatomy buttons | Newer Obsidian hides it in new vaults. Turn it on: **View → Ribbon**, or Settings → Appearance → **Show ribbon**, or Cmd/Ctrl+P → "Toggle ribbon". Running the installer again also turns it on. |
 | Claude says it can't reach Chrome or Canvas | Make sure Chrome is open and the Claude extension is signed in, then type `/chrome` in Argo-Link and reconnect (choose to enable it by default). |
 | Gmail or Calendar missing in `/mcp` | Connect them at claude.ai → Settings → Connectors, then `/exit` and reopen Argo-Link. |
 | Obsidian shows no plugins | Settings → Community plugins → Turn on community plugins. If a plugin is missing, Browse and install it by name. |

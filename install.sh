@@ -41,6 +41,17 @@ if [[ -z "$CLAUDE_BIN" ]]; then
 fi
 print "✓ Claude Code: $CLAUDE_BIN"
 
+# 1b. Obsidian's official skills for Claude Code (Obsidian Markdown, Bases, Canvas, the Obsidian CLI, Defuddle), from obsidianmd/obsidian-skills
+if yes "${SV_OBSIDIAN_SKILLS:-y}"; then
+  if "$CLAUDE_BIN" plugin list 2>/dev/null | grep -q "obsidian@obsidian-skills"; then
+    print "✓ Obsidian skills for Claude Code: already added"
+  elif "$CLAUDE_BIN" plugin marketplace add obsidianmd/obsidian-skills >/dev/null 2>&1 && "$CLAUDE_BIN" plugin install obsidian@obsidian-skills >/dev/null 2>&1; then
+    print "✓ Obsidian skills for Claude Code"
+  else
+    print "  Couldn't add Obsidian's skills. Later, in Claude Code, type: /plugin marketplace add obsidianmd/obsidian-skills"
+  fi
+fi
+
 # 2. Obsidian (free; no paid Sync needed)
 APPS="${SV_APPS:-/Applications}"
 [[ -w "$APPS" ]] || APPS="$H/Applications"  # not an admin: install just for this user
@@ -93,6 +104,9 @@ else
   rsync -a --ignore-existing --exclude "obsidian-config/" "$KIT/vault/" "$VAULT/"
   [[ -d "$VAULT/.obsidian" ]] || cp -R "$KIT/vault/obsidian-config" "$VAULT/.obsidian"
 fi
+# Newer Obsidian hides the ribbon (the icon strip on the far left) in new vaults. Vaults installed before the kit
+# set it get the kit's appearance (ribbon on, Rho Zero theme), but only if they have no appearance settings of their own.
+[[ -d "$VAULT/.obsidian" && ! -f "$VAULT/.obsidian/appearance.json" ]] && cp "$KIT/vault/obsidian-config/appearance.json" "$VAULT/.obsidian/appearance.json"
 [[ -f "$VAULT/.mcp.json" ]] || cp "$KIT/vault/.mcp.json" "$VAULT/.mcp.json"  # MCP servers (Context7, Playwright)
 # Windows has its own hook settings, MCP config and To Do job; a Mac vault doesn't need them.
 rm -f "$VAULT/.claude/settings.windows.json" "$VAULT/.claude/scripts/run_todo.ps1" "$VAULT/.mcp.windows.json"
@@ -119,7 +133,7 @@ if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-plugins.txt" ]]; then
       print "  Couldn't download the $id plugin. Add it later: Obsidian → Settings → Community plugins → Browse."
     fi
   done < "$KIT/obsidian-plugins.txt"
-  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula)"
+  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy)"
 fi
 # 4c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
 if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-themes.txt" ]]; then
