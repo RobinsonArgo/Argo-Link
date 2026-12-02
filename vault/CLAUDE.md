@@ -7,7 +7,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 ## Layout
 | Where | What | Who changes it |
 | --- | --- | --- |
-| Main folder | Home, To Do, Semester Timeline, Grades, About Me, How to Use, Find Your Way (navigation guide), Skills and Commands (every skill and command; update it when adding one) | Both |
+| Main folder | Home, To Do, Semester Timeline, Remaining Exams and Essays (remove an item once it's done), Grades, About Me, How to Use, Find Your Way (navigation guide), Skills and Commands (every skill and command; update it when adding one) | Both |
 | `raw/Inbox` | New material: syllabi, handouts, photos | The student adds; Claude files it into `raw/Sources` after reading it, when asked |
 | `raw/Clippings` | Web pages saved with Obsidian Web Clipper | The clipper adds; on "file my clippings", Claude links each one to its class or topic and pulls the useful parts into notes. Clippings stay as saved |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |

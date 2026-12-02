@@ -12,12 +12,14 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 ## Your bookmarks
 | Bookmark | Open it when you want to... |
 | --- | --- |
-| 🏠 **Home** | see everything at a glance. It opens by itself when Obsidian starts |
-| 🧭 **Find Your Way** | remember how to get around (this note) |
 | ✅ **To Do** | know what to do today and this week |
-| 📊 **Grades** | see where each class stands and what you need |
+| 🏠 **Home** | see everything at a glance. It opens by itself when Obsidian starts |
 | 📖 **How to Use** | remember what to say to Claude |
 | 🧰 **Skills and Commands** | see every skill and command and what each does |
+| 📅 **Semester Timeline** | see every due date in order |
+| 📝 **Remaining Exams and Essays** | see the exams, essays and finals still to come |
+| 📊 **Grades** | see where each class stands and what you need |
+| 🧭 **Find Your Way** | remember how to get around (this note) |
 | 📂 **Folders** | jump to where things are kept: Inbox, Classes, Study Guides, Lessons, AI Comparisons |
 
 ## A normal day

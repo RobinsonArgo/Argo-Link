@@ -2,27 +2,15 @@
   "items": [
     {
       "type": "file",
-      "ctime": 1796000000000,
-      "path": "Home.md",
-      "title": "🏠 Home"
-    },
-    {
-      "type": "file",
-      "ctime": 1796000000004,
-      "path": "Find Your Way.md",
-      "title": "🧭 Find Your Way"
-    },
-    {
-      "type": "file",
       "ctime": 1796000000001,
       "path": "To Do.md",
       "title": "✅ To Do"
     },
     {
       "type": "file",
-      "ctime": 1796000000002,
-      "path": "Grades.md",
-      "title": "📊 Grades"
+      "ctime": 1796000000000,
+      "path": "Home.md",
+      "title": "🏠 Home"
     },
     {
       "type": "file",
@@ -35,6 +23,30 @@
       "ctime": 1796000000011,
       "path": "Skills and Commands.md",
       "title": "🧰 Skills and Commands"
+    },
+    {
+      "type": "file",
+      "ctime": 1796000000012,
+      "path": "Semester Timeline.md",
+      "title": "📅 Semester Timeline"
+    },
+    {
+      "type": "file",
+      "ctime": 1796000000013,
+      "path": "Remaining Exams and Essays.md",
+      "title": "📝 Remaining Exams and Essays"
+    },
+    {
+      "type": "file",
+      "ctime": 1796000000002,
+      "path": "Grades.md",
+      "title": "📊 Grades"
+    },
+    {
+      "type": "file",
+      "ctime": 1796000000004,
+      "path": "Find Your Way.md",
+      "title": "🧭 Find Your Way"
     },
     {
       "type": "group",

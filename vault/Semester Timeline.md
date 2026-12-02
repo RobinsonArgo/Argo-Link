@@ -12,4 +12,4 @@ Every dated thing this term, in order: classes' readings, assignments, exams and
 | --- | --- | --- |
 
 ## Related
-[[To Do]] · [[Grades]] · [[Home]]
+[[Remaining Exams and Essays]] · [[To Do]] · [[Grades]] · [[Home]]

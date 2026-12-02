@@ -36,12 +36,13 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 ## What's inside
 | Part | What it does |
 | --- | --- |
-| Template vault | `raw / wiki / output` folders, Home, To Do, Semester Timeline, Grades, About Me, How to Use |
+| Template vault | `raw / wiki / output` folders, Home, To Do, Semester Timeline, Remaining Exams and Essays, Grades, About Me, How to Use |
 | Rules (`CLAUDE.md`) | How Claude keeps the vault organized, links notes both ways, and follows each class's AI policy |
 | `/setup` | Reads your syllabi and builds your classes, timeline, To Do dates and grades |
 | `/teach` | Lessons that find what you know, plan a path and quiz you, saved as notes |
 | `/guide` | Step-by-step walkthroughs of a problem, leaving the last step for you (follows each class's AI policy) |
 | `/photo`, `/todo` | Walk through the problems in a photo you AirDropped; run the morning To Do check on demand |
+| Pinned notes | To Do, Home, How to Use, Skills and Commands, Semester Timeline, Remaining Exams and Essays and Grades are bookmarked in Obsidian's sidebar |
 | Skills and Commands, Find Your Way | Notes in the vault (bookmarked in Obsidian) listing every skill and command, and how to get around |
 | Opening routine | First Claude session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |

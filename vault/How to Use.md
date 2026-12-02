@@ -11,7 +11,7 @@ Everything Argo-Link does for you, and what to say to make it happen. You talk t
 
 ## Your first day
 1. Drop your syllabi (PDFs, Word files, screenshots) into `raw/Inbox`. See [[Start here]].
-2. Open Claude Code and type **/setup**. It asks a few questions, then builds a hub for each class, your [[Semester Timeline]], the dates in [[To Do]], your [[Grades]] and each class's AI policy.
+2. Open Claude Code and type **/setup**. It asks a few questions, then builds a hub for each class, your [[Semester Timeline]], your [[Remaining Exams and Essays]], the dates in [[To Do]], your [[Grades]] and each class's AI policy.
 3. Connect your tools if `/setup` asks: Gmail, Calendar and Drive at claude.ai, and Claude in Chrome for Canvas (type `/chrome` and turn it on by default).
 4. In Obsidian, open 🏠 [[Home]]. Everything starts there.
 

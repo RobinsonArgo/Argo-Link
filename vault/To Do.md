@@ -19,4 +19,4 @@ Claude never changes this section.
 ## Done
 
 ## Related
-[[Home]] · [[Semester Timeline]] · [[Grades]]
+[[Home]] · [[Semester Timeline]] · [[Remaining Exams and Essays]] · [[Grades]]

@@ -33,7 +33,7 @@ Install **Obsidian Web Clipper** ([obsidian.md/clipper](https://obsidian.md/clip
 
 ## 4. Run /setup (10 min)
 Double-click **Argo-Link** on your Desktop. The first time, a browser window asks you to log in to Claude; then say yes to trusting the folder. Type **/setup** and answer its questions.
-- **Check:** each class has a note in `wiki/Courses`, the Semester Timeline lists your due dates, and To Do shows the next two weeks.
+- **Check:** each class has a note in `wiki/Courses`, the Semester Timeline lists your due dates, Remaining Exams and Essays lists what's still to come, and To Do shows the next two weeks.
 
 ## 5. Every day after that
 Open Argo-Link from your Desktop, Dock or taskbar. The first session each day sums up what's due. See **How to Use** in the vault for everything else you can ask.

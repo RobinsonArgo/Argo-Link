@@ -12,7 +12,7 @@ Everything Claude can do in this vault, and how to start it. Type a slash comman
 ## Skills (built into this vault)
 | Skill | What it does | Start it with | Saves to |
 | --- | --- | --- | --- |
-| **/setup** | Interviews you, reads your syllabi, and builds your class hubs, Semester Timeline, To Do dates, Grades and each class's AI policy. Run it again when a class changes | `/setup` | `wiki/Courses`, main folder |
+| **/setup** | Interviews you, reads your syllabi, and builds your class hubs, Semester Timeline, Remaining Exams and Essays, To Do dates, Grades and each class's AI policy. Run it again when a class changes | `/setup` | `wiki/Courses`, main folder |
 | **/teach** | A lesson: finds what you already know, plans a path, teaches with quizzes and by-hand problems, and ends when you can do it alone | `/teach <topic>`, "teach me…" | `output/Lessons` |
 | **/guide** | A step-by-step walkthrough of one problem: what it asks, the plan, every step with why it works (worked math folded so you can try first). **You do the last step.** Graded homework gets a similar practice problem instead, and work your class bans AI for is refused | `/guide`, "walk me through this" | `output/Study Guides/<class>` |
 

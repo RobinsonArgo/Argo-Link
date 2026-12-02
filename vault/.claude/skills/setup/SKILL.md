@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up or update this Argo-Link for the student. Interviews them, reads their syllabi, and builds class hubs, the Semester Timeline, To Do dates, Grades and the per-class AI policy table. Use when the student types /setup, when About Me.md still has {{placeholders}}, or when they add, drop or change a class.
+description: Set up or update this Argo-Link for the student. Interviews them, reads their syllabi, and builds class hubs, the Semester Timeline, Remaining Exams and Essays, To Do dates, Grades and the per-class AI policy table. Use when the student types /setup, when About Me.md still has {{placeholders}}, or when they add, drop or change a class.
 ---
 
 # Set up the Argo-Link vault
@@ -34,7 +34,7 @@ Look in `raw/Inbox` for syllabi (PDF, Word, images). If there are none, ask the 
 For each class, read the whole syllabus, then:
 1. **Hub note** in `wiki/Courses/<short name>.md`, from `templates/Course.md`: instructor, meeting days and times, room, office hours, grading weights, the **AI policy quoted word for word**, late and attendance rules, and key dates. Leave "My notes" empty.
 2. **AI policy row** in the table in `CLAUDE.md`: the quote, and what Claude may do (for example "study guides and new practice problems; nothing on graded homework" or "no AI at all"). If the syllabus says nothing about AI, write "not stated; ask before helping".
-3. **Semester Timeline:** every dated item (readings, assignments, exams, the final), one row each, in date order.
+3. **Semester Timeline:** every dated item (readings, assignments, exams, the final), one row each, in date order. Then put every exam, quiz, essay, presentation and final that hasn't happened yet in **Remaining Exams and Essays**: date, class (linked to its hub), what, weight, and links to any prep notes.
 4. **To Do:** the next two weeks' items in the right sections, each ending with `📅 YYYY-MM-DD`. Don't touch "## Added by me".
 5. **Grades** (if on): a section with the weights and a table of categories, and a row in the overview table. Leave scores empty until "update my grades".
 6. **Lecture times** (if transcription is on): add `{"name": "<short name>", "days": "MWF", "start": "09:00"}` to `classes` in `.claude/scripts/config.json` (days use M T W R F S U; R is Thursday). If they record on an iPhone and use a Mac, set `voice_memos_from` to today's date and explain Voice Memos must sync through iCloud. On Windows, Voice Memos can't be picked up automatically: they share each recording into the `recordings` folder in config.json (iCloud for Windows, email or a cable).

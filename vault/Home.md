@@ -10,6 +10,7 @@ tags:
 - 🧭 [[Find Your Way]]: how to get around this vault in Obsidian
 - ✅ [[To Do]]: today and this week
 - 📅 [[Semester Timeline]]: everything in date order
+- 📝 [[Remaining Exams and Essays]]: what's still to come, with weights and prep
 - 📊 [[Grades]]: where each class stands and what's needed
 - 📖 [[How to Use]]: what to say to Claude
 - 🧰 [[Skills and Commands]]: every skill and command, and what each does

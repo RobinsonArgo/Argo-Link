@@ -19,4 +19,4 @@ tags:
 ## My notes
 
 ## Related
-[[Grades]] · [[Semester Timeline]]
+[[Grades]] · [[Semester Timeline]] · [[Remaining Exams and Essays]]
