@@ -15,7 +15,7 @@ build() {  # build <Mac|Windows> <files to leave out of the vault...> -- <top-le
   mkdir -p "$out"
   rsync -a --exclude "logs/*" --exclude ".DS_Store" "${excludes[@]}" "$KIT/vault" "$KIT/docs" "$out/"  # tests/ and PLAN.md stay out
   mkdir -p "$out/vault/.claude/scripts/logs"
-  for f in "$@" README.md VERSION LICENSE; do cp "$KIT/$f" "$out/"; done
+  for f in "$@" "START HERE.txt" README.md VERSION LICENSE; do cp "$KIT/$f" "$out/"; done
   print "Built: $out"
 }
 
