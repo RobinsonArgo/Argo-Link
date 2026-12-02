@@ -42,6 +42,9 @@ For each class, read the whole syllabus, then:
 
 Move each processed syllabus from `raw/Inbox` to `raw/Sources/<class>/` (copy, then delete the inbox copy; never edit files already in `raw/Sources`).
 
+## 2b. Their class notes
+Offer to run **Build my class notes** (in `CLAUDE.md`) for one class now, and say it can be done for the rest any time. If they say no, move on.
+
 ## 3. Check and finish
 1. Run `python3 .claude/scripts/vault_index.py --lint` and `python3 .claude/scripts/vault_links.py`, and fix every broken or one-way link.
 2. Add a `## [YYYY-MM-DD] create | Setup` entry to `wiki/Log.md`.

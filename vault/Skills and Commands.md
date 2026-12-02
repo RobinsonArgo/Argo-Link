@@ -42,6 +42,7 @@ From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills)
 | **sort my brain dump** | Transcribes a voice memo you saved to Downloads, or reads [[Brain Dump]], and sorts every thought: tasks into To Do, ideas and plans into the right notes, questions answered |
 | **tidy my tabs and email** | Saves open Chrome tabs to a note by class and closes exact duplicates (Mac), labels new email and archives only newsletters, listing each so you can undo it |
 | **make flashcards for…** | Flashcards for the Spaced Repetition plugin |
+| **build my class notes** (or name a class) | Puts a whole class into Obsidian by topic: one detailed note per topic (ideas, examples, common mistakes, self-check) plus a note for each reading, linked to the class hub |
 | **notes on <reading>** | An in-depth reading note: summary section by section, key figures and terms, passages worth marking |
 | **update my usage** | Refreshes Claude Usage |
 | **continue** | Picks up where Claude stopped (for example after a usage limit) |

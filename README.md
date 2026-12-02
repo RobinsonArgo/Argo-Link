@@ -45,6 +45,7 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | Skills and Commands, Find Your Way | Notes in the vault (bookmarked in Obsidian) listing every skill and command, and how to get around |
 | Opening routine | First Claude session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
+| Class notes by topic | Say "build my class notes": one detailed note per topic and per reading, organized under each class |
 | Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |
 | Connected tools | Gmail, Google Calendar and Drive (connect at claude.ai, free), Claude in Chrome for Canvas, plus Playwright (Claude's own browser) and Context7 (coding docs). Nothing needs a paid API key |
 | Obsidian's skills for Claude | The installer adds [Obsidian's official skills](https://github.com/obsidianmd/obsidian-skills) (Markdown, Bases, Canvas, the Obsidian CLI, Defuddle) to Claude Code |

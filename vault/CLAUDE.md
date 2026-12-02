@@ -12,11 +12,11 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | `raw/Clippings` | Web pages saved with Obsidian Web Clipper | The clipper adds; on "file my clippings", Claude links each one to its class or topic and pulls the useful parts into notes. Clippings stay as saved |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |
-| `wiki/Courses` | One hub note per class | Claude, except "My notes" |
+| `wiki/Courses` | One hub note per class, plus a folder per class for its topic notes and `Readings` | Claude, except "My notes" |
 | `wiki/Concepts` | One note per idea that shows up in more than one place | Claude |
 | `wiki/Planning` | Degree, schedule, applications | Claude |
 | `output/` | Study guides, lessons, session notes, AI comparisons | Claude |
-| `templates/` | Course, Concept, Reading, Session and Year in Review note templates, plus Web Clipper templates | Leave alone |
+| `templates/` | Course, Topic, Concept, Reading, Session and Year in Review note templates, plus Web Clipper templates | Leave alone |
 
 **The test for a new note:** is it source material (`raw`), lasting knowledge (`wiki`), or something made for a specific use (`output`)?
 
@@ -47,7 +47,17 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - If the work depends on something the AI can't have (lab measurements, an in-class activity, a personal reflection), do every part that doesn't, say clearly what's missing, and note in "## Comparison" which points can't be compared.
 - Never stage, upload or submit anything on Canvas for these.
 
-**Reading notes** (when the student asks for notes on an assigned reading, or a class has assigned readings to prepare for): one note per reading, from `templates/Reading.md`, filed under the class in `wiki/`. Make them in depth, so the note can stand in for rereading before an exam:
+**Build my class notes** (the student says it, or names a class; `/setup` offers it): put a whole class into the vault by topic.
+- **Gather** what the class covers: the syllabus, `raw/Sources`, lecture transcripts, and the Canvas modules through Claude in Chrome if the student is signed in. Make the topic list in class order and show it to the student first. Never build from a class's graded assignments.
+- **One note per topic**, from `templates/Topic.md`, in `wiki/Courses/<class>/`, named `<class> - <number> <topic>` so names stay unique. Merge each lecture and handout into the topic it taught, so the student reads one note per idea rather than one per day.
+- **Good detail:** In brief (3–5 sentences); The ideas (each concept defined in plain words, why it works, an analogy or picture and where it breaks down, formulas in `$...$`); Worked examples (new ones, with every number computed and checked); Common mistakes; Check yourself (3–5 questions with answers in a folded `> [!faq]-` callout). About 800–1,500 words.
+- **Readings:** one Reading note each (below), in `wiki/Courses/<class>/Readings/`, listed under its topic.
+- **Hub:** add a "## Topics" table to the class hub (topic, dates, readings, note), linked both ways. An idea two classes share gets a `wiki/Concepts` note.
+- Work class by class, saving as you go, so a usage limit loses nothing ("continue" picks up at the next topic). Say which topics had no source and were written from general knowledge, and mark those notes "check against class".
+- Follow the AI policy table: where a class bans AI, build only the topic list and links to the student's own materials.
+- Summarize in your own words; never copy a textbook or a professor's slides into a note.
+
+**Reading notes** (when the student asks for notes on an assigned reading, or a class has assigned readings to prepare for): one note per reading, from `templates/Reading.md`, filed in `wiki/Courses/<class>/Readings/`. Make them in depth, so the note can stand in for rereading before an exam:
 - **In brief:** 3–5 sentences on what the reading is about and why it matters in the whole work.
 - **What happens:** section by section (each book, chapter or part of the argument), in order, with several bullets per section covering every major event or step: who does what and why, or the claim, the reasons, the objections and the replies. Cite each point (book and line, page, or section numbers). About 600–1,200 words for a typical class reading.
 - **Key figures:** who matters here, what they want, and how they change. **Key terms and ideas:** terms as the text uses them (original-language words where the class uses them).
@@ -100,4 +110,4 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 
 **Keep sources honest.** Say how each fact was checked (the syllabus, Canvas, an official page, a web search). Convert relative dates to real dates.
 
-**Notes:** YAML frontmatter with `type` and `tags`, one H1, tables where they help, `## Related` at the end, `[[wikilinks]]` with unique note names.
+**Notes:** use the Obsidian skills (`obsidian-markdown` for notes, `obsidian-bases`, `json-canvas`, `defuddle` for web pages) whenever they are installed. YAML frontmatter with `type` and `tags`, one H1, tables where they help, `## Related` at the end, `[[wikilinks]]` with unique note names.
