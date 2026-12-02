@@ -13,7 +13,7 @@ Every step, with a check after each one. If a check doesn't match, use the table
 
 ## 2. Open the vault in Obsidian (1 min)
 Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
-- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, and Settings → Community plugins lists 7 plugins.
+- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 9 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
 
 ## 3. Connect Gmail, Calendar, Drive and Chrome (3 min)
 - Go to claude.ai → Settings → Connectors: connect **Gmail**, **Google Calendar** and **Google Drive** (free with the Claude plan; sign in with the school Google account if school email is Gmail).

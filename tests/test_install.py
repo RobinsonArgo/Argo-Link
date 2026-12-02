@@ -61,5 +61,22 @@ check("notes untouched on update", (V / "To Do.md").read_text() == "MY OWN TODO\
 check("config.json kept on update", '"X"' in (V / ".claude/scripts/config.json").read_text())
 check("Obsidian settings kept on update", (V / ".obsidian/app.json").read_text() == '{"mine": true}')
 check("kit scripts refreshed on update", (V / ".claude/scripts/open-prompt.md").read_text() != "OLD")
+check("Rho Zero theme turned on, ribbon shown", json.loads((V / ".obsidian/appearance.json").read_text()) == {"cssTheme": "Rho Zero", "showRibbon": True})
+check("Rho Network and Nebula turned on with their settings",
+      {"rho-network", "nebula"} <= set(json.loads((V / ".obsidian/community-plugins.json").read_text()))
+      and (V / ".obsidian/plugins/rho-network/data.json").exists() and (V / ".obsidian/plugins/nebula/data.json").exists())
+
+# Optional: ARGO_NETWORK=1 also downloads every plugin and theme for real into a fresh sandbox vault.
+if os.environ.get("ARGO_NETWORK"):
+    V2 = SB / "Argo-Link-net"
+    r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=dict(env, SV_VAULT=str(V2), SV_PLUGINS="y"),
+                       capture_output=True, text=True)
+    check("network install exits 0", r.returncode == 0, r.stdout[-400:] + r.stderr[-400:])
+    plugins = [l.split()[0] for l in (KIT / "obsidian-plugins.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
+    missing = [p for p in plugins if not (V2 / ".obsidian/plugins" / p / "main.js").exists()]
+    check(f"all {len(plugins)} plugins downloaded", not missing, str(missing))
+    t = V2 / ".obsidian/themes/Rho Zero"
+    check("Rho Zero theme downloaded", (t / "theme.css").stat().st_size > 1000 if (t / "theme.css").exists() else False)
+    check("bundled plugin settings kept after download", '"theme": "deep"' in (V2 / ".obsidian/plugins/rho-network/data.json").read_text())
 print("\nALL PASS" if ok else "\nSOME FAILED")
 sys.exit(0 if ok else 1)

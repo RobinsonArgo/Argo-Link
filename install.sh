@@ -119,7 +119,23 @@ if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-plugins.txt" ]]; then
       print "  Couldn't download the $id plugin. Add it later: Obsidian → Settings → Community plugins → Browse."
     fi
   done < "$KIT/obsidian-plugins.txt"
-  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw)"
+  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula)"
+fi
+# 4c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
+if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-themes.txt" ]]; then
+  while IFS='|' read -r name repo; do
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    dir="$VAULT/.obsidian/themes/$name"
+    [[ -f "$dir/theme.css" ]] && continue
+    mkdir -p "$dir"
+    if curl -fsSL -o "$dir/manifest.json" "https://raw.githubusercontent.com/$repo/HEAD/manifest.json" &&
+       curl -fsSL -o "$dir/theme.css" "https://raw.githubusercontent.com/$repo/HEAD/theme.css"; then
+      print "✓ Obsidian theme: $name"
+    else
+      rm -rf "$dir"
+      print "  Couldn't download the $name theme. Obsidian uses its default look; add it later in Settings → Appearance → Themes."
+    fi
+  done < "$KIT/obsidian-themes.txt"
 fi
 
 # 5. The 7am To Do job (optional)

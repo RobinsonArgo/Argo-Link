@@ -121,7 +121,25 @@ if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Pa
       Write-Host "    Couldn't download the $id plugin. Add it later: Obsidian > Settings > Community plugins > Browse."
     }
   }
-  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw)"
+  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula)"
+}
+# 5c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
+if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Path "$Kit\obsidian-themes.txt")) {
+  foreach ($line in Get-Content "$Kit\obsidian-themes.txt") {
+    if ($line -match '^\s*(#|$)') { continue }
+    $name, $repo = $line.Trim() -split '\|'
+    $dir = "$Vault\.obsidian\themes\$name"
+    if (Test-Path "$dir\theme.css") { continue }
+    try {
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      Invoke-WebRequest "https://raw.githubusercontent.com/$repo/HEAD/manifest.json" -OutFile "$dir\manifest.json" -UseBasicParsing
+      Invoke-WebRequest "https://raw.githubusercontent.com/$repo/HEAD/theme.css" -OutFile "$dir\theme.css" -UseBasicParsing
+      Write-Host "OK  Obsidian theme: $name"
+    } catch {
+      Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+      Write-Host "    Couldn't download the $name theme. Obsidian uses its default look; add it later in Settings > Appearance > Themes."
+    }
+  }
 }
 
 # 6. The 7am To Do job (optional)

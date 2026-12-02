@@ -19,9 +19,9 @@ build() {  # build <Mac|Windows> <files to leave out of the vault...> -- <top-le
   print "Built: $out"
 }
 
-build Mac "settings.windows.json" "run_todo.ps1" ".mcp.windows.json" -- install.sh "Install Argo-Link.command" obsidian-plugins.txt
+build Mac "settings.windows.json" "run_todo.ps1" ".mcp.windows.json" -- install.sh "Install Argo-Link.command" obsidian-plugins.txt obsidian-themes.txt
 chmod +x "$KIT/dist/Argo-Link for Mac/install.sh" "$KIT/dist/Argo-Link for Mac/Install Argo-Link.command"
-build Windows "run_todo.sh" -- install.ps1 "Install Argo-Link.cmd" obsidian-plugins.txt
+build Windows "run_todo.sh" -- install.ps1 "Install Argo-Link.cmd" obsidian-plugins.txt obsidian-themes.txt
 # Windows gets only its own hook settings (uv instead of python3, which Windows lacks) and MCP config (npx through cmd /c).
 W="$KIT/dist/Argo-Link for Windows"
 mv -f "$W/vault/.claude/settings.windows.json" "$W/vault/.claude/settings.json"

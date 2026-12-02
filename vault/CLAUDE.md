@@ -29,7 +29,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 
 If a connector's tools are missing, tell the student how to turn it on (see `/setup`) instead of guessing.
 
-**Obsidian plugins in this vault:** Spaced Repetition (in study guides, write flashcards as `Question::Answer` lines in a note tagged `#flashcards`), LaTeX Suite (write math as `$...$` and `$$...$$`), Excalidraw, Calendar, Omnisearch, Advanced Tables and Homepage (opens Home on start).
+**Obsidian plugins in this vault:** Spaced Repetition (in study guides, write flashcards as `Question::Answer` lines in a note tagged `#flashcards`), LaTeX Suite (write math as `$...$` and `$$...$$`), Excalidraw, Calendar, Omnisearch, Advanced Tables, Homepage (opens Home on start), and Rho Network and Nebula (galaxy and 3D-constellation views of the vault, from the left ribbon). The theme is Rho Zero.
 
 ## Workflows
 **Running the scripts:** the commands below use `python3`, which works on a Mac. On Windows (`.claude/scripts/install.json` says `"platform": "windows"`), use `uv run --no-project --python 3.12 python` in place of `python3`.

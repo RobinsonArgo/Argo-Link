@@ -8,3 +8,6 @@ calendar liamcain/obsidian-calendar-plugin
 obsidian-latex-suite artisticat1/obsidian-latex-suite
 table-editor-obsidian tgrosinger/advanced-tables-obsidian
 obsidian-excalidraw-plugin zsviczian/obsidian-excalidraw-plugin
+rho-network clowsuzu/rho-network
+# Nebula isn't in Obsidian's official list yet (it's a beta, installed the way BRAT does: from its GitHub release).
+nebula 7evyr/obsidian-nebula

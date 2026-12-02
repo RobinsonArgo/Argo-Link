@@ -51,7 +51,9 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | Follow a link | click it. **Cmd+click** / **Ctrl+click** opens it in a new tab |
 | Go back to the last note | **Cmd+Option+←** / **Ctrl+Alt+←**, or the ← arrow at the top left |
 | See what links *to* this note | the **Backlinks** panel in the right sidebar |
-| See how notes connect | **Graph view** (left sidebar, or "Open graph view" from the command palette) |
+| See how notes connect | **Graph view** (the ribbon of icons down the far left edge, or "Open graph view" from the command palette) |
+| See your vault as a galaxy | **Rho Network**: notes orbit as planets and the sky reacts as you write (ribbon icon, desktop only) |
+| See your vault as a 3D constellation | **Nebula**: each folder is an orbit ring, each note a star, each link a line of light (ribbon icon) |
 | Open a folded box (hints, worked steps, answers) | click its title |
 | Add a note to Bookmarks | right-click its tab → **Bookmark**, or "Bookmark…" in the command palette |
 

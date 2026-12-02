@@ -47,7 +47,7 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
 | Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |
 | Connected tools | Gmail, Google Calendar and Drive (connect at claude.ai, free), Claude in Chrome for Canvas, plus Playwright (Claude's own browser) and Context7 (coding docs). Nothing needs a paid API key |
-| Obsidian plugins | Homepage, Spaced Repetition (flashcards), Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, downloaded from Obsidian's official sources during install |
+| Obsidian plugins and look | Homepage, Spaced Repetition (flashcards), Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network (your vault as a galaxy) and Nebula (a 3D constellation, a beta plugin from its GitHub release), plus the dark Rho Zero theme. All downloaded from their official sources during install |
 | AI comparisons (optional) | After you hand work in, the AI's attempt next to your real grade |
 
 Everything installs inside your vault (`.claude/`), so it doesn't change Claude Code anywhere else. To remove it, delete the vault folder and the Desktop launcher, plus the 7am job: on a Mac `~/Library/LaunchAgents/com.argolink.todo.plist`, on Windows the **ArgoLinkTodo** task in Task Scheduler.

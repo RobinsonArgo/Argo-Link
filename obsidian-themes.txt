@@ -1,0 +1,3 @@
+# Obsidian themes the installer downloads into a new vault: <theme name>|<GitHub repo>.
+# From Obsidian's official theme list; the vault's appearance.json picks which one is on.
+Rho Zero|clowsuzu/rho-zero
