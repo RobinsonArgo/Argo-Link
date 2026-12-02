@@ -61,6 +61,12 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - Sort every thought: tasks and deadlines into To Do on the right day (check real deadlines in Canvas or email first); ideas and plans into the note they belong in, created if needed and linked both ways; questions answered in the chat.
 - Set the transcript's `status: sorted` with a `## Sorted into` list of links; move typed lines from Unsorted to Sorted the same way. Tell the student where each thought went, and ask about anything unclear instead of guessing.
 
+**Tidy my tabs and email** (when asked):
+- Tabs (Mac with Google Chrome only): run `osascript -l JavaScript .claude/scripts/chrome_tabs.js list` to read the open tabs, then `osascript -l JavaScript .claude/scripts/chrome_tabs.js close-dupes`, which closes only tabs whose exact address is open in another tab (never close tabs any other way). If macOS asks to let Terminal control Chrome, tell the student to click OK. On Windows, or if Chrome isn't open, skip tabs and say so.
+- Write `output/Tidy/YYYY-MM-DD Tidy.md` (`type: log`): every open tab as `[title](url)`, grouped by class or topic with a [[link]] to the matching note where one exists, the finished-looking ones under "Probably safe to close" for the student to decide, and the duplicates that were closed.
+- Email (the connected Gmail): for `in:inbox newer_than:3d -in:sent`, add the student's own Gmail label that fits to any thread without one, or "Newsletters" (create it once) for newsletters, promotions and automated notices that need nothing from them. Archive (unlabel `INBOX`) only Newsletters threads that aren't from a professor, Canvas or a school office, don't mention a deadline, payment, form, grade or meeting, aren't starred, and aren't a conversation the student joined; when in doubt, leave it. Never trash, delete, mark spam, send, reply, forward or change read status.
+- In the note, count what was labeled, list every archived thread (sender · subject) so it can be undone (`label:Newsletters` in Gmail), and name up to five threads that look like they need the student. Tell the student the totals.
+
 **Process my lectures:**
 - If the student AirDropped or downloaded a recording, move new audio files (`.m4a`, `.mp3`, `.wav`, `.mp4`, `.mov`) from the Downloads folder into the recordings folder in `.claude/scripts/config.json` first.
 - Run `uv run .claude/scripts/transcribe.py`. It skips iPhone Voice Memos that are copies of a file already in the recordings folder.

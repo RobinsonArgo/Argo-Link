@@ -40,6 +40,7 @@ From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills)
 | **run my AI comparisons** | After you've handed work in: the AI's own attempt, then your grade vs. the AI's, emailed to you |
 | **process my lectures** | Moves new recordings in, transcribes them on your computer, and writes notes into the right chapter or class, with numbers checked |
 | **sort my brain dump** | Transcribes a voice memo you saved to Downloads, or reads [[Brain Dump]], and sorts every thought: tasks into To Do, ideas and plans into the right notes, questions answered |
+| **tidy my tabs and email** | Saves open Chrome tabs to a note by class and closes exact duplicates (Mac), labels new email and archives only newsletters, listing each so you can undo it |
 | **make flashcards for…** | Flashcards for the Spaced Repetition plugin |
 | **notes on <reading>** | An in-depth reading note: summary section by section, key figures and terms, passages worth marking |
 | **update my usage** | Refreshes Claude Usage |

@@ -33,6 +33,7 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | `raw/Sources` | The original documents and lecture transcripts | read them, but don't edit (Claude won't either) |
 | `raw/Attachments` | Assignment PDFs linked from To Do | open them from the task |
 | `raw/Clippings` | Web pages you saved with Web Clipper (YouTube, Wikipedia, arXiv…) | say *"file my clippings"* |
+| `output/Tidy` | Your saved Chrome tabs and email clean-ups, one note per day | say *"tidy my tabs and email"* |
 | `wiki/Courses` | One hub note per class | start here for anything about a class |
 | `wiki/Concepts` | Ideas that show up in more than one class | follow links into them |
 | `wiki/Planning` | Degree plan, schedules, applications | plan ahead |
