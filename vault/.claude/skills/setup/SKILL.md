@@ -28,8 +28,22 @@ Check which tools you have, and walk the student through anything missing, one a
 - **Obsidian plugins:** when they first open the vault in Obsidian, it asks whether to trust the vault's author. Have them choose **Trust author and enable plugins**.
 Skipping any of these is fine; say which features won't work without it.
 
+## 1c. Bring in everything they already have
+`.claude/scripts/install.json` has `"import_approved": true` if the student said yes in the installer to bringing in their chats, documents, email, Drive and Canvas. That yes covers this whole step: don't ask again. If it's `false` or missing, ask once, in one `AskUserQuestion`, listing what would come in (run `python3 .claude/scripts/import_history.py . --scan` first and show its counts); if they say no, skip to step 2.
+1. **Chats and documents:** run `python3 .claude/scripts/import_history.py .` (it only adds what's new, so running it again is fine). Past Claude Code, Codex, Claude.ai and ChatGPT chats land in `raw/Chats/`, documents in `raw/Documents/`. If they want their Claude.ai or ChatGPT history, tell them how to request each app's data export (Claude: Settings → Privacy → Export data; ChatGPT: Settings → Data controls → Export data) and to say "bring in my chats" once the zip is in Downloads.
+2. **Email** (Gmail connector, read-only): the last 6 months of school mail (instructors, Canvas, registrar, advising) and of career mail (internship and job postings, applications, recruiters, research programs). Never send, label, archive or mark anything.
+3. **Google Drive** (connector, read-only): list their recent and class files; note what's there, don't copy whole folders.
+4. **Canvas:** if Claude in Chrome is connected and signed in, run `/classes`.
+5. **Read it all and write it down**, in this order, linking each note both ways:
+   - `About Me.md`: fill whatever the interview didn't (major, year, interests, goals, tools they use).
+   - `wiki/Planning/Class Schedule.md` (a table per term: Class, Days, Time, Where, Instructor; plus an Exams table) and `wiki/Planning/Four-Year Plan.md` (a table per term: Course, Name, Units, Status, Counts for; plus a `## Requirements` checklist), from Canvas, syllabi, degree audits and email. Bright Classes reads both.
+   - `wiki/Projects/<name>.md` for each thing they've built (apps, code, research, lab or class projects found in chats and documents): frontmatter `type: project`, `summary`, `skills` (list), `link`, `date`, then what it does and 2–3 resume bullets with real numbers where the sources have them.
+   - `wiki/Career/Career.md` (hub), `wiki/Career/Resume.md` (Education, Projects, Experience, Skills, only true facts, anything unsure marked "(check)"), and contact notes in `wiki/Career/Contacts` (`type: contact`, `company`, `role`, `how`, `last`) for recruiters, professors and mentors who wrote to them. Then tell them the values to put on Bright Career's Profile tab (degree, graduation year, kinds of work, skills, places, companies).
+   - Anything about a class (old notes, study guides, exams to come) goes to that class in step 2.
+6. **Keep it honest and private:** use only what the sources say; mark guesses. Chats with `automated: true` are scheduled jobs, so weigh the student's own chats first. Never copy passwords, keys, ID numbers or health or money details out of chats or email into notes. Chats about work a class bans AI for are history only: never use them to do that work. Add one `wiki/Log.md` entry listing what came in (counts) and which notes were written from it.
+
 ## 2. Their classes
-Look in `raw/Inbox` for syllabi (PDF, Word, images). If there are none, ask the student to drop them in, or, if they use Canvas and Claude in Chrome is available and signed in, read each course's syllabus page and files from Canvas (never type a password). If a class has no syllabus anywhere, ask the student for the basics.
+Look in `raw/Inbox` for syllabi (PDF, Word, images), and in `raw/Documents` if step 1c brought documents in. If there are none, ask the student to drop them in, or, if they use Canvas and Claude in Chrome is available and signed in, read each course's syllabus page and files from Canvas (never type a password). If a class has no syllabus anywhere, ask the student for the basics.
 
 For each class, read the whole syllabus, then:
 1. **Hub note** in `wiki/Courses/<short name>.md`, from `templates/Course.md`: instructor, meeting days and times, room, office hours, grading weights, the **AI policy quoted word for word**, late and attendance rules, and key dates. Leave "My notes" empty.

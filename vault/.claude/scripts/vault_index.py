@@ -38,11 +38,15 @@ def sections():
     return out
 
 
+# Past chats and copied documents (import_history.py) can be thousands of files: counted, not listed or linted.
+BULK = ("raw/Chats/", "raw/Documents/")
+
+
 def all_notes():
     notes = []
     for path in VAULT.rglob("*.md"):
         rel = path.relative_to(VAULT)
-        if not SKIP_DIRS & set(rel.parts):
+        if not SKIP_DIRS & set(rel.parts) and not rel.as_posix().startswith(BULK):
             notes.append(path)
     return notes
 
@@ -139,6 +143,14 @@ def build():
         out += [
             "## Daily entries",
             f"{daily} entries in `{DAILY}`, one per date. Not listed individually.",
+            "",
+        ]
+    chats = sum(1 for _ in (VAULT / "raw/Chats").rglob("*.md")) if (VAULT / "raw/Chats").is_dir() else 0
+    docs = sum(1 for p in (VAULT / "raw/Documents").rglob("*") if p.is_file()) if (VAULT / "raw/Documents").is_dir() else 0
+    if chats or docs:
+        out += [
+            "## Brought in",
+            f"{chats} past AI chats in `raw/Chats` and {docs} documents in `raw/Documents`. Not listed individually: search them.",
             "",
         ]
     INDEX.write_text("\n".join(out), encoding="utf-8")

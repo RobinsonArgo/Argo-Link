@@ -200,6 +200,16 @@ RULES = [
     ("vault/.claude/scripts/vault_index.py", '".trash", ".claude"', '".trash", ".claude", ".agents"'),
     ("vault/.claude/scripts/vault_hooks.py", '".trash", ".claude"', '".trash", ".claude", ".agents"'),
     ("docs/Obsidian without Sync.md", "iCloud keeps the `.claude` folder in sync too.", "iCloud keeps the `.codex` and `.agents` folders in sync too."),
+    # Past chats: the Codex edition names only Codex and ChatGPT (the importer still reads any other assistant's chats it finds).
+    ("install.sh", "your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents", "your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents"),
+    ("install.sh", "(Claude: Settings → Privacy → Export data; ChatGPT:", "(ChatGPT:"),
+    ("install.ps1", "your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents", "your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents"),
+    ("install.ps1", "(Claude: Settings, Privacy, Export data; ChatGPT:", "(ChatGPT:"),
+    ("vault/Skills and Commands.md", "Copies new Claude Code, Codex, Claude.ai and ChatGPT chats", "Copies new Codex chats, other AI chats on this computer and ChatGPT exports"),
+    ("vault/CLAUDE.md", "(Claude Code, Codex, Claude.ai, ChatGPT)", "(Codex, other coding assistants, ChatGPT)"),
+    ("vault/CLAUDE.md", "new Claude Code and Codex chats and any Claude.ai or ChatGPT export zip", "new Codex and other coding-assistant chats and any ChatGPT export zip"),
+    ("vault/.claude/skills/setup/SKILL.md", "Past Claude Code, Codex, Claude.ai and ChatGPT chats", "Past Codex, other coding-assistant and ChatGPT chats"),
+    ("vault/.claude/skills/setup/SKILL.md", "their Claude.ai or ChatGPT history, tell them how to request each app's data export (Claude: Settings → Privacy → Export data; ChatGPT:", "their ChatGPT history, tell them how to request its data export (ChatGPT:"),
 ]
 
 # Applied to every text file after the rules, in this order.
@@ -213,6 +223,8 @@ GENERAL = [
 ]
 SLASH = re.compile(r"(?<![\w/.\\])/(setup|teach|guide|photo|todo)\b")  # skills are typed with $ in Codex
 LEFTOVER = re.compile(r"claude|anthropic", re.I)
+# Copied as they are: the importer reads each assistant's own chat folders (~/.claude, ~/.codex) by their real names.
+VERBATIM = {"vault/.codex/scripts/import_history.py"}
 
 
 def convert(out):
@@ -252,7 +264,7 @@ def convert(out):
         p.write_text(text, encoding="utf-8")
 
     for p in out.rglob("*"):
-        if p.is_file() and p.suffix in TEXT:
+        if p.is_file() and p.suffix in TEXT and p.relative_to(out).as_posix() not in VERBATIM:
             text = p.read_text(encoding="utf-8")
             for old, new in GENERAL:
                 text = text.replace(old, new)
@@ -261,7 +273,7 @@ def convert(out):
     (out / "vault/.codex/scripts/run_todo.sh").chmod(0o755)
 
     left = [f"{p.relative_to(out)}:{i}: {line.strip()[:100]}" for p in sorted(out.rglob("*")) if p.is_file() and p.suffix in TEXT
-            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if LEFTOVER.search(line)]
+            and p.relative_to(out).as_posix() not in VERBATIM for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if LEFTOVER.search(line)]
     left += [str(p.relative_to(out)) for p in out.rglob("*") if LEFTOVER.search(p.name)]
     if left:
         sys.exit("codex/convert.py: Claude is still mentioned in the Codex edition:\n" + "\n".join(left))

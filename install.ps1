@@ -200,8 +200,27 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
   }
 }
 
+# 6c. Bring in what the student already has, only if they say yes
+Write-Host "`nArgo-Link can copy what's already on this computer into your vault, so Claude knows you from the first day:" -ForegroundColor Cyan
+Write-Host "  your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents (PDFs, Word, slides,"
+Write-Host "  notes) from Documents, Desktop, Downloads and OneDrive. If you say yes, setup also reads your school email,"
+Write-Host "  Google Drive and Canvas once you connect them, and turns all of it into notes: your classes, schedule,"
+Write-Host "  projects, skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed.`n"
+if ($env:SV_HOME) { $env:STUDY_VAULT_HOME = $UserHome }
+$Importer = Join-Path $Vault ".claude\scripts\import_history.py"
+& uv run --no-project --python 3.12 python $Importer $Vault --scan
+$Import = $false
+if (Yes (Ask "Bring all of this into your vault? [y/N]" "n" "SV_IMPORT")) {
+  & uv run --no-project --python 3.12 python $Importer $Vault
+  $Import = ($LASTEXITCODE -eq 0)
+  Write-Host "  Chats in chat apps: ask for your data export (Claude: Settings, Privacy, Export data; ChatGPT: Settings, Data controls, Export data)."
+  Write-Host "  When the email comes, download the zip and say 'bring in my chats' to Argo-Link. It finds the zip in Downloads."
+} else {
+  Write-Host "  Skipped. You can say 'bring in my chats and documents' to Argo-Link any time."
+}
+
 # 7. Record what was installed, and add a Desktop launcher
-$Info = @{ kit_version = $Version; installed = (Get-Date -Format "yyyy-MM-dd"); vault = $Vault; daily_job = $Daily; platform = "windows" } | ConvertTo-Json
+$Info = @{ kit_version = $Version; installed = (Get-Date -Format "yyyy-MM-dd"); vault = $Vault; daily_job = $Daily; platform = "windows"; import_approved = $Import } | ConvertTo-Json
 Write-Utf8 "$Vault\.claude\scripts\install.json" $Info
 $Desktop = if ($env:SV_HOME) { Join-Path $UserHome "Desktop" } else { [Environment]::GetFolderPath("Desktop") }
 New-Item -ItemType Directory -Force $Desktop | Out-Null

@@ -18,7 +18,7 @@ shutil.rmtree(SB, ignore_errors=True)
 SB.mkdir()
 V = SB / "Argo-Link"
 env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
-           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_START="y", SV_NO_OPEN="1")
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1")
 # A stand-in for Claude Code, so a machine without it (like CI) never downloads the real one.
 (SB / ".local/bin").mkdir(parents=True)
 (SB / ".local/bin/claude").write_text("#!/bin/sh\n")
@@ -52,6 +52,8 @@ obs = json.loads((SB / "Library/Application Support/obsidian/obsidian.json").rea
 check("vault added to Obsidian's list, marked open", [v["open"] for v in obs["vaults"].values() if v["path"] == str(V)] == [True])
 info = json.loads((V / ".claude/scripts/install.json").read_text())
 check("install.json records the 7am job", info["daily_job"] is True and info["vault"] == str(V))
+check("nothing brought in without a yes", info["import_approved"] is False and not (V / "raw/Chats").exists() and not (V / "raw/Documents").exists())
+check("installer shows what it would bring in first", "Found on this computer:" in r.stdout and "Bring all of this into your vault?" in r.stdout)
 
 # Simulate a used vault, then update
 (V / "To Do.md").write_text("MY OWN TODO\n")
@@ -70,6 +72,17 @@ check("Rho Zero theme turned on, ribbon shown", json.loads((V / ".obsidian/appea
 check("Rho Network and Nebula turned on with their settings",
       {"rho-network", "nebula"} <= set(json.loads((V / ".obsidian/community-plugins.json").read_text()))
       and (V / ".obsidian/plugins/rho-network/data.json").exists() and (V / ".obsidian/plugins/nebula/data.json").exists())
+
+# Saying yes brings in chats and documents from the (sandbox) home folder
+(SB / ".claude/projects/-x").mkdir(parents=True, exist_ok=True)
+(SB / ".claude/projects/-x/s.jsonl").write_text(json.dumps({"type": "user", "timestamp": "2026-11-02T15:00:00Z", "message": {"content": "hi"}}) + "\n"
+                                                + json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "hello"}]}}) + "\n")
+(SB / "Documents").mkdir(exist_ok=True)
+(SB / "Documents/essay.docx").write_text("x")
+r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=dict(env, SV_IMPORT="y"), capture_output=True, text=True)
+check("yes brings in chats and documents", r.returncode == 0 and len(list((V / "raw/Chats").rglob("*.md"))) == 1
+      and (V / "raw/Documents/Documents/essay.docx").exists(), r.stdout[-400:])
+check("install.json records the yes", json.loads((V / ".claude/scripts/install.json").read_text())["import_approved"] is True)
 
 # Optional: ARGO_NETWORK=1 also downloads every plugin and theme for real into a fresh sandbox vault.
 if os.environ.get("ARGO_NETWORK"):

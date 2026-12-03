@@ -35,6 +35,8 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | Skills and Commands, Find Your Way | Notes in the vault (bookmarked in Obsidian) listing every skill and command, and how to get around |
 | Opening routine | First Codex session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
+| Add-ons (separate downloads) | **[Bright Classes](https://github.com/RobinsonArgo/Bright-Classes)** (your Canvas classes, schedule, grades and study plan) and **[Bright Career](https://github.com/RobinsonArgo/Bright-Career)** (internships and jobs that fit you). Each installs on its own, but runs only in an Argo-Link vault; their skills come with Argo-Link |
+| What you already have (optional, asked first) | The installer shows what it found and asks before copying anything: your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents from Documents, Desktop and Downloads, into `raw/Chats` and `raw/Documents`. Setup then reads those, plus your school email, Google Drive and Canvas, and writes your classes, schedule, four-year plan, projects and resume. Everything stays on your computer, keys found in chats are blanked out, and the originals aren't changed |
 | Class notes by topic | Say "build my class notes": one detailed note per topic and per reading, organized under each class |
 | Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |
 | Connected tools | Gmail, Google Calendar and Drive (ChatGPT's apps, `/apps`), Playwright (Codex's own browser, where you sign in to Canvas once) and Context7 (coding docs). Nothing needs a paid API key |

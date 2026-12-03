@@ -11,10 +11,15 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | `raw/Inbox` | New material: syllabi, handouts, photos | The student adds; Claude files it into `raw/Sources` after reading it, when asked |
 | `raw/Clippings` | Web pages saved with Obsidian Web Clipper | The clipper adds; on "file my clippings", Claude links each one to its class or topic and pulls the useful parts into notes. Clippings stay as saved |
 | `raw/Sources` | Source documents and lecture transcripts | **Never edit** (new files may be added) |
+| `raw/Chats` | The student's past AI chats (Claude Code, Codex, Claude.ai, ChatGPT), one note each, brought in with their permission | The importer adds; never edit |
+| `raw/Documents` | Copies of the student's own documents, brought in with their permission | The importer adds; never edit |
+| `raw/Canvas`, `raw/Career` | What Bright Classes and Bright Career read and found | The plugins and `/classes` |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |
 | `wiki/Courses` | One hub note per class, plus a folder per class for its topic notes and `Readings` | Claude, except "My notes" |
 | `wiki/Concepts` | One note per idea that shows up in more than one place | Claude |
-| `wiki/Planning` | Degree, schedule, applications | Claude |
+| `wiki/Planning` | Degree, class schedule, four-year plan, opportunities | Claude |
+| `wiki/Career` | Career hub, resume, `Applications/` and `Contacts/` (Bright Career) | Both |
+| `wiki/Projects` | One note per thing the student built (`type: project`) | Claude |
 | `output/` | Study guides, lessons, session notes, AI comparisons | Claude |
 | `templates/` | Course, Topic, Concept, Reading, Session and Year in Review note templates, plus Web Clipper templates | Leave alone |
 
@@ -84,6 +89,8 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 - Write notes into the matching chapter or topic note (or the class hub), linked to the transcript: definitions, derivations, worked examples, and what's coming next class.
 - Recompute every number and example. Fix obvious mishearings (names, units, equations), and say where you corrected the recording.
 - Pull out announcements (deadlines, exam changes, office hours) and check them against Canvas or email before telling the student. If they don't match, say so and go by the official one.
+
+**Bring in my chats and documents** (or "bring in my chats"): only if `install.json` has `"import_approved": true` or the student asks now. Run `python3 .claude/scripts/import_history.py .` (add `--no-docs` for chats only); it picks up new Claude Code and Codex chats and any Claude.ai or ChatGPT export zip in Downloads or `raw/Inbox`, and skips what's already in. Then read what's new and update the notes it touches (projects, resume, classes), as in `/setup` step 1c. Never copy secrets, health or money details out of chats.
 
 **Lint** (when asked): run `python3 .claude/scripts/vault_index.py --lint` and fix broken links and orphans.
 

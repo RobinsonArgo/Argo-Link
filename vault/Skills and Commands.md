@@ -14,6 +14,8 @@ Everything Claude can do in this vault, and how to start it. Type a slash comman
 | --- | --- | --- | --- |
 | **/setup** | Interviews you, reads your syllabi, and builds your class hubs, Semester Timeline, Remaining Exams and Essays, To Do dates, Grades and each class's AI policy. Run it again when a class changes | `/setup` | `wiki/Courses`, main folder |
 | **/teach** | A lesson: finds what you already know, plans a path, teaches with quizzes and by-hand problems, and ends when you can do it alone | `/teach <topic>`, "teach me…" | `output/Lessons` |
+| **/classes** | Syncs Canvas (assignments, grades, announcements, inbox, files) and school email into Bright Classes, through Chrome. Read-only | `/classes`, "sync my classes" | `raw/Canvas` |
+| **/career** | Works your Bright Career apply list: tailors your resume and a cover letter, fills each application, and **stops before submit** for you to check. Also finds research programs and updates applications from email | `/career`, "apply to my queued jobs" | `wiki/Career` |
 | **/guide** | A step-by-step walkthrough of one problem: what it asks, the plan, every step with why it works (worked math folded so you can try first). **You do the last step.** Graded homework gets a similar practice problem instead, and work your class bans AI for is refused | `/guide`, "walk me through this" | `output/Study Guides/<class>` |
 
 ### Obsidian's official skills (added by the installer)
@@ -44,6 +46,7 @@ From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills)
 | **make flashcards for…** | Flashcards for the Spaced Repetition plugin |
 | **build my class notes** (or name a class) | Puts a whole class into Obsidian by topic: one detailed note per topic (ideas, examples, common mistakes, self-check) plus a note for each reading, linked to the class hub |
 | **notes on <reading>** | An in-depth reading note: summary section by section, key figures and terms, passages worth marking |
+| **bring in my chats and documents** | Copies new Claude Code, Codex, Claude.ai and ChatGPT chats and your documents into the vault (only with your OK), then updates your projects, resume and classes from them | `raw/Chats`, `raw/Documents` |
 | **update my usage** | Refreshes Claude Usage |
 | **continue** | Picks up where Claude stopped (for example after a usage limit) |
 

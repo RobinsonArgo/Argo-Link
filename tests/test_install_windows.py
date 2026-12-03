@@ -19,7 +19,7 @@ fake_bin = SB / "fakebin"
 fake_bin.mkdir()
 (fake_bin / "claude.cmd").write_text("@echo off\r\n")
 env = dict(os.environ, SV_HOME=str(SB), SV_VAULT=str(V), SV_DAILY="y", SV_NO_TASK="1",
-           SV_INSTALL_CLAUDE="n", SV_INSTALL_OBSIDIAN="n", SV_NODE="n", SV_PLUGINS="n", SV_WHERE="1", SV_START="y", SV_NO_OPEN="1",
+           SV_INSTALL_CLAUDE="n", SV_INSTALL_OBSIDIAN="n", SV_NODE="n", SV_PLUGINS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1",
            PATH=str(fake_bin) + os.pathsep + os.environ["PATH"])
 ok = True
 

@@ -6,7 +6,7 @@
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n), SV_UV (y/n),
 # SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n).
 # SV_APPS replaces /Applications. SV_WHERE (1 Terminal, 2 the app). SV_START (y/n) opens Obsidian and setup at the end; SV_NO_OPEN=1 does everything but open them.
-# SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it.
+# SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it. SV_IMPORT (y/n) brings in past chats and documents.
 # STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox).
 set -u
 KIT="${0:A:h}"
@@ -213,9 +213,27 @@ if ! command -v npx >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/npx" ]]; then
   fi
 fi
 
+# 6c. Bring in what the student already has, only if they say yes
+bold "\nArgo-Link can copy what's already on this computer into your vault, so Claude knows you from the first day:"
+print "  your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents (PDFs, Word, slides,"
+print "  notes) from Documents, Desktop and Downloads. If you say yes, setup also reads your school email, Google"
+print "  Drive and Canvas once you connect them, and turns all of it into notes: your classes, schedule, projects,"
+print "  skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed."
+print "  (macOS may ask to let Terminal see those folders. Click OK.)\n"
+STUDY_VAULT_HOME="$H" python3 "$VAULT/.claude/scripts/import_history.py" "$VAULT" --scan
+ask "Bring all of this into your vault? [y/N]" "n" SV_IMPORT
+IMPORT=false
+if yes "$REPLY"; then
+  STUDY_VAULT_HOME="$H" python3 "$VAULT/.claude/scripts/import_history.py" "$VAULT" && IMPORT=true
+  print "  Chats in chat apps: ask for your data export (Claude: Settings → Privacy → Export data; ChatGPT: Settings → Data controls → Export data)."
+  print "  When the email comes, download the zip and say \"bring in my chats\" to Argo-Link. It finds the zip in Downloads."
+else
+  print "  Skipped. You can say \"bring in my chats and documents\" to Argo-Link any time."
+fi
+
 # 7. Record what was installed, and add a Desktop launcher
 cat > "$VAULT/.claude/scripts/install.json" <<EOF
-{"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY}
+{"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY, "import_approved": $IMPORT}
 EOF
 mkdir -p "$H/Desktop"
 bold "\nWhere do you want to use Argo-Link?"

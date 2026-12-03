@@ -29,7 +29,8 @@ def is_hub(path):
 def main() -> None:
     days = float(sys.argv[1]) if len(sys.argv) > 1 else 1
     notes = {p.stem: p for p in VAULT.rglob("*.md")
-             if not any(part.startswith(".") or part == "templates" for part in p.relative_to(VAULT).parts)}
+             if not any(part.startswith(".") or part == "templates" for part in p.relative_to(VAULT).parts)
+             and not p.relative_to(VAULT).as_posix().startswith(("raw/Chats/", "raw/Documents/"))}  # imported in bulk
     links = {n: {m.strip() for m in LINK.findall(p.read_text(encoding="utf-8", errors="ignore"))} for n, p in notes.items()}
     since = time.time() - days * 86400
     recent = sorted(
