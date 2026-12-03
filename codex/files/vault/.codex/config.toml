@@ -1,0 +1,9 @@
+# Argo-Link's MCP servers for Codex. Codex loads this file once you trust the vault folder.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+default_tools_approval_mode = "approve"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+default_tools_approval_mode = "approve"

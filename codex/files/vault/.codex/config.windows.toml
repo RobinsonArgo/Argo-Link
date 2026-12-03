@@ -1,0 +1,9 @@
+# Argo-Link's MCP servers for Codex (Windows runs npx through cmd /c). Codex loads this file once you trust the vault folder.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+default_tools_approval_mode = "approve"
+
+[mcp_servers.playwright]
+command = "cmd"
+args = ["/c", "npx", "-y", "@playwright/mcp@latest"]
+default_tools_approval_mode = "approve"

@@ -1,0 +1,15 @@
+Install Argo-Link for Codex
+
+1. Close Obsidian if it is open.
+
+2. Mac: open Terminal (Cmd+Space, type Terminal, press Return). Type zsh and a space, drag install.sh from this folder into the Terminal window, and press Return.
+
+   Windows: double-click "Install Argo-Link.cmd" in this folder. If Windows says "Windows protected your PC", click More info, then Run anyway.
+
+3. Answer its questions. It installs Codex, Obsidian and your vault, then opens Obsidian and Argo-Link with setup already running.
+
+4. In the Argo-Link window: sign in with ChatGPT, say yes to trusting the folder, and answer the setup questions. Type /hooks and trust Argo-Link's three hooks so the daily routine runs by itself. Later, double-click Argo-Link on your Desktop (until setup is done, it starts setup by itself).
+
+You can also double-click "Install Argo-Link.command" on a Mac. If macOS says it "could not verify ... is free of malware", close the message: it appears for downloaded files that aren't signed through a paid developer program, and it doesn't mean malware was found. Use step 2 above, or System Settings > Privacy & Security > Open Anyway.
+
+Help: README.md and docs/Setup Guide.md in this folder. You can read the code first: github.com/RobinsonArgo

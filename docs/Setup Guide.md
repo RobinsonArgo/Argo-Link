@@ -8,11 +8,13 @@ Every step, with a check after each one. If a check doesn't match, use the table
 - It finds or installs **Claude Code** (Anthropic's official installer) and **Obsidian** (the official release from Obsidian's GitHub, about 230 MB on a Mac, 340 MB on Windows). If the Obsidian download fails, it opens obsidian.md/download instead.
 - **Where should your vault go?** Press Return/Enter for `Argo-Link` in your home folder. On a Mac, choose iCloud only if you want the vault on your iPhone too (see [Obsidian without Sync](Obsidian%20without%20Sync.md)).
 - **Node.js?** Press Return/Enter for yes. It's free and lets Claude use its own browser (Playwright).
+- **Where do you want to use Argo-Link?** Press Return/Enter for Terminal (it starts setup by itself), or choose 2 for the Claude app. Run the installer again to switch.
 - **7am job?** Press Return/Enter for yes. (Mac: a launchd job. Windows: a Task Scheduler task called ArgoLinkTodo.)
-- **Check:** it ends with "All set" and an Argo-Link vault icon appears on your Desktop.
+- **Start setup now?** Press Return/Enter for yes. Obsidian opens on your new vault, and a window opens with Argo-Link already running /setup (close Obsidian before installing so this works).
+- **Check:** it ends with "All set", an Argo-Link icon appears on your Desktop, and Obsidian and Argo-Link open.
 
 ## 2. Open the vault in Obsidian (1 min)
-Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
+The installer opens it for you. If it didn't (Obsidian was already open): Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
 - **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 10 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
 
 ## 3. Connect Gmail, Calendar, Drive and Chrome (3 min)
@@ -32,7 +34,7 @@ Drag your syllabi (PDF, Word or screenshots) into the vault's `raw/Inbox` folder
 Install **Obsidian Web Clipper** ([obsidian.md/clipper](https://obsidian.md/clipper)), then in its settings → **Templates** → **Import**, pick the `.json` files in your vault's `templates/Web Clipper` folder. Clipped pages go to `raw/Clippings`.
 
 ## 4. Run /setup (10 min)
-Double-click **Argo-Link** on your Desktop. The first time, a browser window asks you to log in to Claude; then say yes to trusting the folder. Type **/setup** and answer its questions.
+The installer opened Argo-Link for you (or double-click **Argo-Link** on your Desktop). The first time, a browser window asks you to log in to Claude; then say yes to trusting the folder. Until setup is done, Argo-Link starts **/setup** by itself: answer its questions, and it opens each page that needs a log-in.
 - **Check:** each class has a note in `wiki/Courses`, the Semester Timeline lists your due dates, Remaining Exams and Essays lists what's still to come, and To Do shows the next two weeks.
 
 ## 5. Every day after that

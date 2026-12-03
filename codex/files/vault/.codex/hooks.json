@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [{ "type": "command", "command": "python3 \"{{SCRIPTS}}/vault_hooks.py\" open", "commandWindows": "uv run --no-project --python 3.12 python \"{{SCRIPTS}}\\vault_hooks.py\" open", "statusMessage": "Argo-Link: checking today" }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Bash",
+        "hooks": [{ "type": "command", "command": "python3 \"{{SCRIPTS}}/vault_hooks.py\" guard", "commandWindows": "uv run --no-project --python 3.12 python \"{{SCRIPTS}}\\vault_hooks.py\" guard" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "python3 \"{{SCRIPTS}}/vault_hooks.py\" reindex", "commandWindows": "uv run --no-project --python 3.12 python \"{{SCRIPTS}}\\vault_hooks.py\" reindex", "statusMessage": "Argo-Link: updating the index" }]
+      }
+    ]
+  }
+}

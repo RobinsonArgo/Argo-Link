@@ -4,7 +4,7 @@
 # refreshes the kit's own files in .claude\.
 #
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n),
-# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n). SV_NO_TASK=1 skips registering
+# SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n), SV_WHERE (1 terminal, 2 the app). SV_NO_TASK=1 skips registering
 # the 7am task. SV_HOME replaces your user folder (for testing).
 $ErrorActionPreference = "Stop"
 $Kit = $PSScriptRoot
@@ -205,13 +205,42 @@ $Info = @{ kit_version = $Version; installed = (Get-Date -Format "yyyy-MM-dd"); 
 Write-Utf8 "$Vault\.claude\scripts\install.json" $Info
 $Desktop = if ($env:SV_HOME) { Join-Path $UserHome "Desktop" } else { [Environment]::GetFolderPath("Desktop") }
 New-Item -ItemType Directory -Force $Desktop | Out-Null
-Write-Utf8 (Join-Path $Desktop "Argo-Link.cmd") "@echo off`r`nrem Opens Claude Code in your Argo-Link vault.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ncd /d `"$Vault`"`r`n`"$Claude`"`r`n"
+Write-Host "`nWhere do you want to use Argo-Link?" -ForegroundColor Cyan
+Write-Host "  1. A terminal window (recommended: it starts setup by itself)"
+Write-Host "  2. The Claude app (Claude Code in the desktop app, from claude.com/download)"
+$Where = if ((Ask "Choose 1 or 2 [1]:" "1" "SV_WHERE") -eq "2") { "app" } else { "terminal" }
+$Launcher = Join-Path $Desktop "Argo-Link.cmd"
+# Until setup is done (About Me.md still has {{placeholders}}), it starts /setup by itself.
+Write-Utf8 $Launcher ("@echo off`r`nrem Opens Claude Code in your Argo-Link vault. Until setup is done, it starts setup by itself.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ncd /d `"$Vault`"`r`n" +
+  "if `"$Where`"==`"app`" (`"$Claude`" --desktop & exit /b)`r`n" +
+  "findstr /c:`"{{`" `"About Me.md`" >nul 2>&1`r`nif errorlevel 1 (`"$Claude`") else (`"$Claude`" `"/setup`")`r`n")
 Write-Host "OK  Desktop launcher: Argo-Link (right-click it > Pin to Start or Show more options > Pin to taskbar)"
 
-Write-Host "`nAll set. Next:" -ForegroundColor Cyan
-Write-Host "  1. Open Obsidian > Open folder as vault > choose: $Vault"
-Write-Host "  2. Drop your syllabi into the vault's raw\Inbox folder."
-Write-Host "  3. Double-click Argo-Link on your Desktop, log in to Claude the first time, then type /setup"
+Write-Host "`nAll set." -ForegroundColor Cyan
 Write-Host "  Help: docs\Setup Guide.md in this kit, and How to Use in your vault."
-if ($Obsidian -and -not $env:SV_VAULT) { Start-Process $Obsidian }
+
+# 8. Start setup: Obsidian opens on the new vault, and Argo-Link opens Claude Code with /setup already running.
+#    The first time, Claude Code asks the student to log in, and /setup opens each page that needs a log-in.
+if (Yes (Ask "Open Obsidian and start setup now? [Y/n]" "y" "SV_START")) {
+  if (Get-Process Obsidian -ErrorAction SilentlyContinue) {
+    Write-Host "  Obsidian is open, so add the vault yourself: Open folder as vault > $Vault"
+  } else {
+    # Add the vault to Obsidian's vault list, marked open, so Obsidian opens it on launch.
+    $ObsJson = Join-Path $(if ($env:SV_HOME) { "$UserHome\AppData\Roaming" } else { $env:APPDATA }) "obsidian\obsidian.json"
+    $Cfg = if (Test-Path $ObsJson) { Get-Content $ObsJson -Raw -Encoding UTF8 | ConvertFrom-Json } else { [pscustomobject]@{} }
+    if (-not $Cfg.vaults) { $Cfg | Add-Member -Force -NotePropertyName vaults -NotePropertyValue ([pscustomobject]@{}) }
+    if (-not ($Cfg.vaults.PSObject.Properties.Value | Where-Object { $_.path -eq $Vault })) {
+      $Id = -join (1..16 | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+      $Cfg.vaults | Add-Member -NotePropertyName $Id -NotePropertyValue ([pscustomobject]@{ path = $Vault; ts = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); open = $true })
+    }
+    New-Item -ItemType Directory -Force (Split-Path $ObsJson) | Out-Null
+    Write-Utf8 $ObsJson ($Cfg | ConvertTo-Json -Depth 5)
+  }
+  if (-not $env:SV_NO_OPEN) {
+    if ($Obsidian) { Start-Process $Obsidian }
+    Start-Process $Launcher  # a new window: Claude Code in the vault, starting /setup
+  }
+} else {
+  Write-Host "  Later: Obsidian > Open folder as vault > $Vault, then double-click Argo-Link on your Desktop (it starts setup)."
+}
 exit 0

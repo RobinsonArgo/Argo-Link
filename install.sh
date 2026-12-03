@@ -5,7 +5,7 @@
 #
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n), SV_UV (y/n),
 # SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n).
-# SV_APPS replaces /Applications.
+# SV_APPS replaces /Applications. SV_WHERE (1 Terminal, 2 the app). SV_START (y/n) opens Obsidian and setup at the end; SV_NO_OPEN=1 does everything but open them.
 # SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it.
 # STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox).
 set -u
@@ -218,20 +218,52 @@ cat > "$VAULT/.claude/scripts/install.json" <<EOF
 {"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY}
 EOF
 mkdir -p "$H/Desktop"
+bold "\nWhere do you want to use Argo-Link?"
+print "  1. Terminal (recommended: it starts setup by itself)"
+print "  2. The Claude app (Claude Code in the desktop app, from claude.com/download)"
+ask "Choose 1 or 2 [1]:" "1" SV_WHERE
+WHERE=terminal; [[ "$REPLY" == 2 ]] && WHERE=app
 LAUNCHER="$H/Desktop/Argo-Link.command"
 cat > "$LAUNCHER" <<EOF
 #!/bin/zsh
-# Opens Claude Code in your Argo-Link vault.
+# Opens Claude Code in your Argo-Link vault ($WHERE; run the installer again to switch). In Terminal, it starts setup by itself until setup is done.
 export PATH="\$HOME/.local/bin:\$PATH"  # Node.js for Playwright, if the installer added it
-cd "$VAULT" && exec "$CLAUDE_BIN"
+cd "$VAULT" || exit 1
+[[ "$WHERE" == app ]] && exec "$CLAUDE_BIN" --desktop
+grep -q '{{' "About Me.md" 2>/dev/null && exec "$CLAUDE_BIN" "/setup"
+exec "$CLAUDE_BIN"
 EOF
 chmod +x "$LAUNCHER"
 print "✓ Desktop launcher: Argo-Link.command (drag it next to the Trash in your Dock)"
 
-bold "\nAll set. Next:"
-print "  1. Open Obsidian → Open folder as vault → choose: $VAULT"
-print "  2. Drop your syllabi into the vault's raw/Inbox folder."
-print "  3. Double-click Argo-Link on your Desktop, log in to Claude the first time, then type /setup"
+bold "\nAll set."
 print "  Help: docs/Setup Guide.md in this kit, and How to Use in your vault."
-[[ -z "${SV_VAULT:-}" && -d /Applications/Obsidian.app ]] && open -a Obsidian
+
+# 8. Start setup: Obsidian opens on the new vault, and Argo-Link opens Claude Code with /setup already running.
+#    The first time, Claude Code asks the student to log in, and /setup opens each page that needs a log-in.
+ask "Open Obsidian and start setup now? [Y/n]" "y" SV_START
+OBS_JSON="$H/Library/Application Support/obsidian/obsidian.json"
+OBS_RUNNING=""; [[ "$H" == "$HOME" ]] && pgrep -xq Obsidian && OBS_RUNNING=1  # a running Obsidian rewrites its vault list
+if yes "$REPLY" && [[ -z "$OBS_RUNNING" ]]; then
+  # Add the vault to Obsidian's vault list, marked open, so Obsidian opens it on launch (Obsidian must be closed).
+  python3 - "$OBS_JSON" "$VAULT" <<'PY'
+import json, os, secrets, sys, time
+cfg, vault = sys.argv[1:]
+data = json.load(open(cfg, encoding="utf-8")) if os.path.exists(cfg) else {}
+vaults = data.setdefault("vaults", {})
+if not any(v.get("path") == vault for v in vaults.values()):
+    vaults[secrets.token_hex(8)] = {"path": vault, "ts": int(time.time() * 1000), "open": True}
+os.makedirs(os.path.dirname(cfg), exist_ok=True)
+json.dump(data, open(cfg, "w", encoding="utf-8"))
+PY
+fi
+if yes "$REPLY"; then
+  [[ -n "$OBS_RUNNING" ]] && print "  Obsidian is open, so add the vault yourself: Open folder as vault → $VAULT"
+  if [[ -z "${SV_NO_OPEN:-}" ]]; then
+    [[ -d "$APPS/Obsidian.app" ]] && open -a Obsidian
+    open "$LAUNCHER"  # a new Terminal window: Claude Code in the vault, starting /setup
+  fi
+else
+  print "  Later: Obsidian → Open folder as vault → $VAULT, then double-click Argo-Link on your Desktop (it starts setup)."
+fi
 exit 0

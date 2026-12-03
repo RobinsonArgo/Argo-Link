@@ -10,7 +10,7 @@ curl -fsSL https://raw.githubusercontent.com/RobinsonArgo/Argo-Link/main/bootstr
 
 irm https://raw.githubusercontent.com/RobinsonArgo/Argo-Link/main/bootstrap.ps1 | iex
 
-3. Answer its questions. It downloads Argo-Link from github.com/RobinsonArgo and installs it.
+3. Answer its questions. It downloads Argo-Link from github.com/RobinsonArgo and installs it. At the end it opens Obsidian and Argo-Link with setup already running: log in when asked and answer the setup questions.
 
 If you double-clicked the installer file instead and your computer blocked it (macOS: "could not verify ... is free of malware"; Windows: "protected your PC"), close the message. It appears for downloaded files that aren't signed through a paid developer program; it doesn't mean malware was found. Use the line above, or, if you trust where you got this:
    Mac: System Settings > Privacy & Security > Open Anyway

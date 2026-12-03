@@ -17,10 +17,10 @@ Then do steps 3–5 below.
 
 **Or from a flash drive or downloaded folder:**
 1. Unzip it if it's a zip, then double-click **Install Argo-Link.command**. If macOS says Apple could not verify it (this happens when the kit came as a download, not from a flash drive): click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from the kit folder into the window, and press Return.
-2. Answer the questions; pressing Return takes the recommended choice each time. It installs Claude Code and Obsidian if they're missing.
-3. In Obsidian: **Open folder as vault** → choose your new Argo-Link folder.
+2. Answer the questions; pressing Return takes the recommended choice each time. It installs Claude Code and Obsidian if they're missing, then opens Obsidian on your new vault and Argo-Link with /setup already running.
+3. If Obsidian didn't open your vault (it was already open): **Open folder as vault** → choose your new Argo-Link folder.
 4. Drop your syllabi into the vault's `raw/Inbox` folder.
-5. Double-click **Argo-Link** on your Desktop, log in to Claude the first time, and type **/setup**.
+5. Log in to Claude when asked and answer /setup's questions; it opens each page that needs a log-in. Later, double-click **Argo-Link** on your Desktop (until setup is done, it starts /setup by itself).
 
 ## Install on Windows
 **One line, in PowerShell** (Start menu → type PowerShell → Enter):

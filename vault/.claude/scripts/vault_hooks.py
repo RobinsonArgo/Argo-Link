@@ -33,6 +33,7 @@ SETTINGS_MSG = "Obsidian is open and will overwrite its settings files. Quit Obs
 BASH_SOURCES = re.compile(r"(\b(rm|del|truncate|Remove-Item|Set-Content)\b|\bsed\s+-i|>)[^|;&\n]*raw[\\/]Sources", re.I)
 BASH_SETTINGS_WRITE = re.compile(r">|\bsed\s+-i|\b(tee|cp|mv|rm|python3?)\b")
 HARMLESS_REDIRECT = re.compile(r"\d?>\s*/dev/null|\d>&\d")
+PATCH_FILE = re.compile(r"^\*\*\* (Add File|Update File|Delete File|Move to): (.+)$", re.M)
 
 
 def is_inside(path, folder):
@@ -76,6 +77,11 @@ def guard():
     tool_input = event.get("tool_input", {})
     if tool in ("Bash", "PowerShell"):
         problem = bash_problem(tool_input.get("command", ""))
+    elif tool == "apply_patch":  # Codex edits files with a patch; check every file it names
+        cwd = event.get("cwd") or str(VAULT)
+        changes = PATCH_FILE.findall(tool_input.get("command", ""))
+        problem = next(filter(None, (file_problem("Write" if op in ("Add File", "Move to") else "Edit", os.path.join(cwd, p.strip()))
+                                     for op, p in changes)), None)
     else:
         file_path = tool_input.get("file_path") or tool_input.get("notebook_path")
         problem = file_problem(tool, file_path) if file_path else None
