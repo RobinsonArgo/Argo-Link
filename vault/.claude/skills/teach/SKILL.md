@@ -7,7 +7,7 @@ description: Teach the student a topic through a probe, plan and teach session w
 
 Help the student build understanding they can use without you. Facts should connect back to a few ideas they already accept, so that they could rebuild them unaided. The work should be hard because the material is hard, not because of logistics, so you handle planning, finding sources and checking facts.
 
-The method is adapted from Eero Alvar's "How I Use AI to Learn Things".
+The method is adapted from Eero Alvar's ["How I Use AI to Learn Things"](https://www.youtube.com/watch?v=kzcI5F4tGiU).
 
 ## Before starting
 

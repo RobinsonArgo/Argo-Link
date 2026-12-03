@@ -5,7 +5,8 @@
 
 For each note created in that window, prints the notes it links to that don't
 link back. Hubs, maps and logs (type: map or log, To Do, Index, session notes)
-are skipped, since they list many notes by design. The vault is found from this
+are skipped, since they list many notes by design. Links to raw/ (sources and
+attachments) are skipped too, since those files are never edited. The vault is found from this
 file's location (<vault>/.claude/scripts/), or from STUDY_VAULT if it's set.
 """
 import os
@@ -40,7 +41,8 @@ def main() -> None:
     problems = 0
     for n in recent:
         one_way = sorted(t for t in links[n]
-                         if t in notes and t not in SKIP and not is_hub(notes[t]) and n not in links[t] and t != n)
+                         if t in notes and t not in SKIP and not is_hub(notes[t]) and n not in links[t] and t != n
+                         and notes[t].relative_to(VAULT).parts[0] != "raw")
         if one_way:
             problems += len(one_way)
             print(f"{n}\n  links to, but isn't linked back from: {', '.join(one_way)}")
