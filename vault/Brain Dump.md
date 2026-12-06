@@ -22,4 +22,4 @@ Claude transcribes recordings on your computer (nothing is uploaded), then puts 
 Claude moves lines here with a link to where each went.
 
 ## Related
-[[To Do]] · [[How to Use]] · [[Skills and Commands]]
+[[To Do]] · [[How to Use]] · [[Skills and Commands]] · [[Improvement Goals]]

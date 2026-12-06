@@ -1,0 +1,45 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'file.hasProperty("due")'
+    - 'status != "done"'
+
+formulas:
+  days_left: '(date(due) - today()).days.round()'
+
+properties:
+  file.name:
+    displayName: Note
+  due:
+    displayName: Due
+  formula.days_left:
+    displayName: Days left
+  course:
+    displayName: Course
+
+views:
+  - type: table
+    name: Upcoming
+    filters:
+      and:
+        - 'date(due) >= today()'
+    order:
+      - file.name
+      - course
+      - due
+      - formula.days_left
+    sort:
+      - property: due
+        direction: ASC
+  - type: table
+    name: Past
+    filters:
+      and:
+        - 'date(due) < today()'
+    order:
+      - file.name
+      - course
+      - due
+    sort:
+      - property: due
+        direction: DESC

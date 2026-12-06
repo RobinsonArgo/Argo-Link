@@ -7,6 +7,9 @@ description: Work the student's Bright Career apply list and job search. Fills i
 
 Bright Career is the Obsidian plugin (github.com/RobinsonArgo/Bright-Career). Its settings, including the student's profile, are in `.obsidian/plugins/bright-career/data.json`. Openings it found: `raw/Career/openings.json`. Applications: notes with `type: application` in `wiki/Career/Applications` (`stage:` queued → applying → applied → interview → offer, or rejected / withdrawn). Contacts: `type: contact` in `wiki/Career/Contacts`. Projects: notes with `type: project`. Resume: `wiki/Career/Resume.md`.
 
+## Their career accounts
+If `raw/Profile/Sources.json` doesn't list `linkedin` or `handshake` and the student hasn't said no to them before, ask once (with `AskUserQuestion`, multi-select: LinkedIn, Handshake, GitHub, their own site) whether to read them, then do `/setup` step 1c parts 4b for the ones they tick and record the answer in `Sources.json` (a no goes in as `"declined": ["linkedin"]`, so it's never asked again). Handshake is also a place to look in **search**: when it's allowed and signed in, read the openings their school posted there that fit the profile, and add the real ones as application notes with `stage: queued`. On LinkedIn, only ever open their own profile.
+
 ## Hard rules
 - **Never click the final Submit / Send / Apply button.** Fill everything in, show the student what's filled, and wait for them to say "submit" for that one application, or let them click it.
 - Never create an account on a job site, type a password, sign-in code or government ID number, or solve a CAPTCHA. Stop and hand those parts to the student.

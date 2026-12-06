@@ -44,9 +44,22 @@ check("one changed character fails", not any(ac.check(c, PUB, mid)["ok"] for c i
 check("an edited month fails", not ac.check(dec.replace("2026-12", "2027-01"), PUB, mid)["ok"])
 check("a code signed by a different key fails", not ac.check(code("2026-12", OTHER), PUB, mid)["ok"])
 check("junk fails", not any(ac.check(c, PUB, mid)["ok"] for c in ["", "hello", "ARGO-2026-12", "ARGO-2026-13-" + "0" * 103]))
+forever = make_code.forever_code(testkit.SEED, 7)
+check("a permanent code works years later", ac.check(forever, PUB, at("2031-06-01T00:00:00"))["ok"] and forever.startswith("ARGO-FOREVER-0007-"))
+check("a permanent code with its number edited fails", not ac.check(forever.replace("-0007-", "-0008-"), PUB, mid)["ok"])
+check("a permanent code signed by a different key fails", not ac.check(make_code.forever_code(OTHER, 7), PUB, mid)["ok"])
+check("a monthly signature can't be passed off as permanent", not ac.check(dec.replace("ARGO-2026-12-", "ARGO-FOREVER-2026-"), PUB, mid)["ok"])
+S = testkit.SECRET
+t0 = mid.timestamp()
+six = ac.short_code(S, t0)
+check("the 6-digit code showing now works", ac.check(six[:3] + " " + six[3:], PUB, mid, S)["ok"] and len(six) == 6 and six.isdigit())
+check("the code from 30 seconds ago still works, one from 2 minutes ago doesn't",
+      ac.check(ac.short_code(S, t0 - 30), PUB, mid, S)["ok"] and (ac.short_code(S, t0 - 120) == six or not ac.check(ac.short_code(S, t0 - 120), PUB, mid, S)["ok"]))
+check("a 6-digit code from a different secret fails", ac.short_code(OTHER, t0) == six or not ac.check(ac.short_code(OTHER, t0), PUB, mid, S)["ok"])
+check("a copy with no secret can't take 6-digit codes", not ac.check(six, PUB, mid, None)["ok"])
 check("small letters and spaces are fine", ac.check(" " + dec.lower().replace("-", " - ") + "\n", PUB, mid)["ok"])
 
-home = os.environ.get("HOME")
+saved = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE")}  # Windows has no HOME; Python finds the user folder from USERPROFILE there
 sandbox = Path(tempfile.mkdtemp(prefix="svk-access-"))
 os.environ["HOME"] = str(sandbox)
 os.environ["USERPROFILE"] = str(sandbox)
@@ -59,6 +72,15 @@ try:
     check("open, no warning mid-month", st["ok"] and not st["warn"] and not st["owner"] and st["days_left"] == 24, str(st))
     st = ac.status(at("2027-01-02T00:00:00"), PUB, folder)
     check("a warning in the last week", st["ok"] and st["warn"] and st["days_left"] == 6, str(st))
+    perm = sandbox / "perm"
+    st = ac.save(forever, PUB, mid, perm) and ac.status(at("2040-01-01T00:00:00"), PUB, perm)
+    check("a saved permanent code keeps it open, with no warning", st["ok"] and not st["warn"], str(st))
+    short = sandbox / "short"
+    check("a 6-digit code opens it; what is kept is not the code itself", ac.save(six, PUB, mid, short, S)["ok"] and (short / "code").read_text().startswith("ARGO-PASS-2026-12-"))
+    st = ac.status(at("2027-01-02T00:00:00"), PUB, short, S)
+    check("it stays open for the month and 7 days, with the warning in the last week", st["ok"] and st["warn"] and not ac.status(at("2027-01-08T00:00:01"), PUB, short, S)["ok"])
+    check("the kept record is useless with another secret or another month",
+          not ac.status(mid, PUB, short, OTHER)["ok"] and not ac.check((short / "code").read_text().replace("2026-12", "2027-06"), PUB, at("2027-06-10T00:00:00"), S)["ok"])
     check("locked again once it runs out", not ac.status(at("2027-01-08T00:00:01"), PUB, folder)["ok"])
     check("a kit with no public key has no lock", ac.status(mid, None, folder)["ok"])
     key = sandbox / ".argo-link" / "code-key.pem"
@@ -72,7 +94,11 @@ try:
     st = ac.status(mid, PUB, empty)
     check("the matching private key: unlocked, never asked", st["ok"] and st["owner"])
 finally:
-    os.environ["HOME"] = home
+    for k, v in saved.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 # The Node checker reads the same key file and the same codes.
 node = shutil.which("node")
@@ -85,6 +111,14 @@ if node:
     check("Node: locked without a code", run("--check").returncode == 1)
     check("Node: refuses a code signed by a different key", run("--save", code(seed=OTHER)).returncode == 1)
     check("Node: takes the code Python made", run("--save", code()).returncode == 0, run("--save", code()).stdout)
+    check("Node: takes a permanent code", run("--save", make_code.forever_code(testkit.SEED, 3)).returncode == 0 and run("--check").returncode == 0)
+    run("--save", code())
+    import time as _t
+    fresh2 = tempfile.mkdtemp(prefix="svk-access-")
+    env = dict(env, HOME=fresh2, USERPROFILE=fresh2, APPDATA=str(Path(fresh2) / "AppData"))
+    check("Node: takes the 6-digit code Python made, and Python accepts what Node kept",
+          run("--save", ac.short_code(testkit.SECRET, _t.time())).returncode == 0 and py("--check").returncode == 0, py("--check").stdout)
+    run("--save", code())
     check("Python: open with the code Node saved", py("--check").returncode == 0, py("--check").stdout)
     shutil.rmtree(kit.parent)
 else:
@@ -113,7 +147,7 @@ if sys.platform == "darwin":
     check("the code is kept in the user folder, not the vault", (sb / ".argo-link/code").read_text().strip() == code() and not list((sb / "Argo-Link").rglob("code")))
     launcher = (sb / "Desktop/Argo-Link.command").read_text()
     check("the Desktop launcher checks the code before it starts", "access_code.py\" --ask" in launcher and launcher.index("--ask") < launcher.index("exec "))
-    check("the checker and public key are installed, and nothing that makes codes", sorted(p.name for p in (sb / ".argo-link/access").iterdir()) == ["access_code.py", "public-key.pem"])
+    check("the checker, public key and short-code secret are installed, and nothing that makes long codes", sorted(p.name for p in (sb / ".argo-link/access").iterdir()) == ["access_code.py", "public-key.pem", "secret.key"])
     r = install()
     check("a second run doesn't ask again", r.returncode == 0 and "Access code:" not in r.stdout, r.stdout[:300])
     (sb / ".argo-link/code").write_text(code("2020-01"))
@@ -126,17 +160,17 @@ bad = []
 for f in KIT.rglob("*"):
     if not f.is_file() or {"node_modules", ".git", "dist"} & set(f.relative_to(KIT).parts):
         continue
-    if f.name == "code-key.pem":
+    if f.name in ("code-key.pem", "secret.key", "code-secret"):
         bad.append(str(f))
         continue
     try:
-        if any(line.startswith("-----BEGIN") and "PRIVATE KEY" in line for line in f.read_text(errors="ignore").splitlines()):
+        if any(line.startswith("-----BEGIN") and "PRIVATE KEY" in line for line in f.read_text(encoding="utf-8", errors="ignore").splitlines()):
             bad.append(str(f.relative_to(KIT)))
     except OSError:
         pass
-check("no private key anywhere in the kit", not bad, ", ".join(bad))
-ignore, build, clean = (KIT / ".gitignore").read_text(), (KIT / "build.sh").read_text(), KIT / "tools/check_clean.sh"
-publish = (KIT / "publish.sh").read_text() if (KIT / "publish.sh").exists() else None
+check("no private key or short-code secret anywhere in the kit", not bad, ", ".join(bad))
+ignore, build, clean = (KIT / ".gitignore").read_text(encoding="utf-8"), (KIT / "build.sh").read_text(encoding="utf-8"), KIT / "tools/check_clean.sh"
+publish = (KIT / "publish.sh").read_text(encoding="utf-8") if (KIT / "publish.sh").exists() else None
 check(".gitignore keeps the private key out", "code-key.pem" in ignore)
 if sys.platform != "win32" and clean.exists():  # the check itself stays off GitHub, like publish.sh
     planted = Path(tempfile.mkdtemp(prefix="svk-clean-"))
@@ -146,6 +180,11 @@ if sys.platform != "win32" and clean.exists():  # the check itself stays off Git
     (planted / "deep/some.txt").write_text(make_code.pem("PRIVATE KEY", make_code.PRIVATE_HEAD + OTHER))
     check("the publish check refuses a private key under any file name", subprocess.run(["zsh", str(clean), str(planted)], capture_output=True).returncode == 1)
     (planted / "deep/some.txt").unlink()
+    (planted / "deep/code-key.pem").write_text("")
+    (planted / "deep/code-key.pem").unlink()
+    (planted / "deep/secret.key").write_text("00" * 32)
+    check("the publish check refuses the short-code secret, but a student download may hold it",
+          subprocess.run(["zsh", str(clean), str(planted)], capture_output=True).returncode == 1 and subprocess.run(["zsh", str(clean), str(planted), "zip"], capture_output=True).returncode == 0)
     (planted / "deep/code-key.pem").write_text("")
     check("the publish check refuses the key's file name", subprocess.run(["zsh", str(clean), str(planted)], capture_output=True).returncode == 1)
 if publish is not None:

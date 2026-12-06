@@ -96,5 +96,33 @@ check("Claude.ai export", "Try the trade routes." in notes["Claude"].read_text(e
 docs = sorted(str(p.relative_to(VAULT / "raw/Documents")) for p in (VAULT / "raw/Documents").rglob("*") if p.is_file())
 check("documents copied, clutter skipped", docs == ["Desktop/resume.docx", "Documents/School/syllabus.pdf", "Documents/notes.md"], docs)
 check("second run adds nothing", "0 new chats (0 updated) and 0 documents" in run(), "")
+(HOME / "Documents/new essay.pdf").write_bytes(b"%PDF new")
+out = run("--list")
+check("--list names only what's new", "0 new chats (0 updated) and 1 documents" in out and out.strip().endswith("raw/Documents/Documents/new essay.pdf") and len(out.strip().splitlines()) == 2, out)
+# Cloud drive folders: iCloud Drive, a Google Drive folder named with an email, and Documents reached twice through a link
+ic = HOME / "Library/Mobile Documents/com~apple~CloudDocs"
+(ic / "School").mkdir(parents=True)
+(ic / "School/lab report.docx").write_bytes(b"lab")
+gd = HOME / "Library/CloudStorage/GoogleDrive-someone@school.edu/My Drive"
+gd.mkdir(parents=True)
+(gd / "resume v2.pdf").write_bytes(b"%PDF r2")
+(gd / "notes.gdoc").write_text("{}")
+try:
+    os.symlink(HOME / "Documents", ic / "Documents", target_is_directory=True)
+    (HOME / "OneDrive").mkdir()
+    os.symlink(HOME / "Documents", HOME / "OneDrive/Documents", target_is_directory=True)
+except OSError:
+    pass  # Windows without permission to make links
+out = run("--list")
+cloud = sorted(l.strip() for l in out.splitlines()[1:])
+check("cloud drive folders come in once, with plain names", cloud == ["raw/Documents/Google Drive/My Drive/resume v2.pdf", "raw/Documents/iCloud Drive/School/lab report.docx"], out)
+check("no email address in vault paths", not any("@" in str(p) for p in (VAULT / "raw/Documents").rglob("*")))
+# A folder the student named in setup (raw/Profile/Sources.json) is copied too, on every run
+(HOME / "School/Physics").mkdir(parents=True)
+(HOME / "School/Physics/lab 3.pdf").write_bytes(b"%PDF lab3")
+(VAULT / "raw/Profile").mkdir(parents=True)
+(VAULT / "raw/Profile/Sources.json").write_text(json.dumps({"sources": ["documents"], "folders": ["~/School", "~/Nowhere"]}), encoding="utf-8")
+out = run("--list")
+check("folders named in setup come in", out.strip().splitlines()[1:] == ["  raw/Documents/School/Physics/lab 3.pdf"], out)
 print("\nIMPORT TESTS:", "ALL PASS" if ok else "FAILURES ABOVE")
 sys.exit(0 if ok else 1)

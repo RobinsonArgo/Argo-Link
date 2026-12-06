@@ -15,7 +15,16 @@
       "autoCreate": false,
       "autoScroll": false,
       "pin": false,
-      "commands": [],
+      "commands": [
+        {
+          "id": "open-todo:open-todo-tab",
+          "period": "Startup"
+        },
+        {
+          "id": "bright-classes:open",
+          "period": "Startup"
+        }
+      ],
       "alwaysApply": false,
       "hideReleaseNotes": false
     }

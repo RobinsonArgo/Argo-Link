@@ -15,6 +15,7 @@ export const GRACE_DAYS = 7; // a code still works this long after its month end
 export const WARN_DAYS = 7; // how long before the end the student is told to ask for the next one
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // no I, L, O or U: they are easy to misread
 const DAY = 864e5;
+const STEP = 30; // seconds a short code lasts
 
 // Where this user's code is kept: never in the vault.
 export function userDir() {
@@ -31,6 +32,21 @@ export function publicKey(files = [path.join(path.dirname(fileURLToPath(import.m
 	}
 	return null;
 }
+
+// The secret short (6-digit) codes are made from: it comes only inside the download a student is handed, never from GitHub.
+// Null when this copy has none (then only long codes work).
+export function secret(files = [path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "access", "secret.key"), path.join(userDir(), "access", "secret.key"), path.join(os.homedir(), ".argo-link", "code-secret")]) {
+	for (const f of files) {
+		try { const data = Buffer.from(fs.readFileSync(f, "utf8").trim(), "hex"); if (data.length >= 16) return data; } catch { /* try the next place */ }
+	}
+	return null;
+}
+const mac = (key, text) => crypto.createHmac("sha256", key).update(text).digest();
+// The 6-digit code for the 30 seconds that contain `when` (milliseconds since 1970).
+export const shortCode = (key, when) => String(mac(key, `argo-link:pass:${Math.floor(when / 1000 / STEP)}`).readUInt32BE(0) % 1000000).padStart(6, "0");
+// What is saved after a short code is accepted: proof, for that month, that one was entered.
+export const unlockRecord = (key, month) => `ARGO-PASS-${month}-${mac(key, `argo-link:unlock:${month}`).toString("hex").slice(0, 32).toUpperCase()}`;
+const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 export function encode(data) {
 	let bits = "";
@@ -56,6 +72,15 @@ export function parse(code) {
 	return { month: `${m[1]}-${m[2]}`, signature };
 }
 
+// { number, signature } from a permanent code (ARGO-FOREVER-0001-...), or null. It is a signature over its number and never runs out.
+export function parseForever(code) {
+	const m = /^ARGO-?FOREVER-?(\d{4})-?([0-9A-Z-]+)$/.exec(tidy(code));
+	if (!m) return null;
+	const body = m[2].replace(/-/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+	const signature = decode(body);
+	return signature && signature.length === 64 && encode(signature) === body ? { number: m[1], signature } : null;
+}
+
 // The moment a month's code stops working: 7 days into the next month (UTC).
 export function expires(month) {
 	const [y, mo] = month.split("-").map(Number);
@@ -63,7 +88,27 @@ export function expires(month) {
 }
 
 // { ok, month, expires, reason } for one code.
-export function check(code, key, now = new Date()) {
+export function check(code, key, now = new Date(), sec = secret()) {
+	const text = String(code).replace(/[\s-]+/g, "").toUpperCase();
+	if (/^\d{6}$/.test(text)) {
+		if (sec && [-1, 0, 1].some((d) => same(text, shortCode(sec, now.getTime() + d * STEP * 1000)))) {
+			const month = now.toISOString().slice(0, 7);
+			return { ok: true, month, expires: expires(month), keep: unlockRecord(sec, month) };
+		}
+		return { ok: false, reason: sec ? "That code isn't right, or it has already changed. Ask for the code showing now." : "This copy of Argo-Link can't check short codes. Use the download you were given, or a long code that starts with ARGO-." };
+	}
+	const pass = /^ARGOPASS(\d{4})(\d{2})([0-9A-F]{32})$/.exec(text);
+	if (pass) {
+		const month = `${pass[1]}-${pass[2]}`;
+		if (!sec || !same(text, unlockRecord(sec, month).replace(/-/g, ""))) return { ok: false, reason: "Argo-Link needs an access code." };
+		if (now >= expires(month)) return { ok: false, month, reason: `Your access for ${month} has run out. Ask for a new code.` };
+		return { ok: true, month, expires: expires(month) };
+	}
+	const forever = parseForever(code);
+	if (forever) {
+		if (crypto.verify(null, message(`forever:${forever.number}`), key, forever.signature)) return { ok: true, month: "forever", expires: null };
+		return { ok: false, reason: "That code isn't right. Check it against the one you were given." };
+	}
 	const parsed = parse(code);
 	if (!parsed) return { ok: false, reason: tidy(code).startsWith("ARGO") ? "That code isn't right. Check it against the one you were given." : "That isn't an Argo-Link code. It starts with ARGO- and the month." };
 	if (!crypto.verify(null, message(parsed.month), key, parsed.signature)) return { ok: false, reason: "That code isn't right. Check it against the one you were given." };
@@ -81,22 +126,23 @@ export function isOwner(key) {
 }
 
 // May this computer use Argo-Link right now? { ok, owner, month, expires, daysLeft, warn, reason }
-export function status({ now = new Date(), key = publicKey(), dir = userDir() } = {}) {
+export function status({ now = new Date(), key = publicKey(), dir = userDir(), sec = secret() } = {}) {
 	if (!key) return { ok: true, owner: false, warn: false, reason: "This copy of Argo-Link has no lock." };
 	if (isOwner(key)) return { ok: true, owner: true, warn: false };
 	let saved;
-	try { saved = fs.readFileSync(path.join(dir, "code"), "utf8").trim(); } catch { return { ok: false, owner: false, warn: false, reason: "Argo-Link needs this month's access code." }; }
-	const out = check(saved, key, now);
+	try { saved = fs.readFileSync(path.join(dir, "code"), "utf8").trim(); } catch { return { ok: false, owner: false, warn: false, reason: "Argo-Link needs an access code." }; }
+	const out = check(saved, key, now, sec);
 	if (!out.ok) return { ...out, owner: false, warn: false };
+	if (!out.expires) return { ok: true, owner: false, month: out.month, warn: false };
 	const left = out.expires.getTime() - now.getTime();
 	return { ok: true, owner: false, month: out.month, expires: out.expires.toISOString(), daysLeft: Math.ceil(left / DAY), warn: left <= WARN_DAYS * DAY };
 }
 
 // Checks a code and, if it works, remembers it for this user. Returns check()'s answer.
-export function save(code, { now = new Date(), key = publicKey(), dir = userDir() } = {}) {
+export function save(code, { now = new Date(), key = publicKey(), dir = userDir(), sec = secret() } = {}) {
 	if (!key) return { ok: true };
-	const out = check(code, key, now);
-	if (out.ok) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "code"), tidy(code) + "\n"); }
+	const out = check(code, key, now, sec);
+	if (out.ok) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "code"), (out.keep ?? tidy(code)) + "\n"); }
 	return out;
 }
 
@@ -105,7 +151,7 @@ if (path.basename(process.argv[1] ?? "") === "access_code.mjs") {
 	const [mode, code] = process.argv.slice(2);
 	if (mode === "--save") {
 		const out = save(code ?? "");
-		console.log(out.ok ? (out.expires ? `Code accepted, good through ${out.expires.toISOString().slice(0, 10)}.` : "OK") : out.reason);
+		console.log(out.ok ? (out.expires ? `Code accepted, good through ${out.expires.toISOString().slice(0, 10)}.` : "Code accepted.") : out.reason);
 		process.exit(out.ok ? 0 : 1);
 	}
 	const st = status();

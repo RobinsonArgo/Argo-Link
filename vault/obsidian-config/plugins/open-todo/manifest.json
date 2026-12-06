@@ -1,0 +1,9 @@
+{
+  "id": "open-todo",
+  "name": "Open To Do",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Opens To Do in its own tab. Homepage runs it at startup, right after it opens Home.",
+  "author": "Argo-Link",
+  "isDesktopOnly": false
+}

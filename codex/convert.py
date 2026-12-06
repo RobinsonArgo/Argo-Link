@@ -12,15 +12,18 @@ Every targeted replacement must match exactly once, and no mention of Claude may
 end, so a change to the kit that the Codex edition doesn't cover stops the build instead of
 shipping half-converted.
 """
+import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 FILES = KIT / "codex" / "files"
-TEXT = {".md", ".py", ".sh", ".ps1", ".json", ".txt", ".js", ".cmd", ".command", ".yml", ".toml", ""}
-LEAVE_OUT = {".git", "dist", "codex", "tests", "PLAN.md", ".DS_Store", "node_modules", ".github", "web", "tools"}  # web: its panel runs Claude Code
+TEXT = {".md", ".py", ".sh", ".ps1", ".json", ".txt", ".js", ".cmd", ".command", ".yml", ".toml", "", ".ts", ".mts", ".mjs", ".css", ".html"}
+LEAVE_OUT = {".git", "dist", "codex", "tests", "PLAN.md", ".DS_Store", "node_modules", ".github", "tools"}
+BUILT = {"web/public/build", "web/server/main.mjs"}  # Argo-Link Web is built again from the converted files
 
 # Kit files replaced by codex/files or not needed with Codex.
 DROP = [
@@ -33,6 +36,7 @@ MOVE = [
     ("vault/.claude/scripts", "vault/.codex/scripts"),
     ("vault/.claude/skills", "vault/.agents/skills"),
     ("vault/output/Claude Sessions/Claude Sessions.md", "vault/output/Codex Sessions/Codex Sessions.md"),
+    ("web/app/claude.ts", "web/app/codex.ts"),
 ]
 
 CODEX_INSTALL_MAC = '''# 1. Codex
@@ -102,7 +106,7 @@ open(dst, "w", encoding="utf-8").write(text)
 PY
 # Codex loads a folder's settings and hooks only once that folder is trusted (by its full real path).
 CFG="${CODEX_HOME:-$H/.codex}/config.toml"; mkdir -p "${CFG:h}"
-grep -qF "${VAULT:A}" "$CFG" 2>/dev/null || printf "\n[projects.'%s']\ntrust_level = \"trusted\"\n" "${VAULT:A}" >> "$CFG"
+grep -qF "${VAULT:A}" "$CFG" 2>/dev/null || printf "\n[projects.'%s']\ntrust_level = \\"trusted\\"\n" "${VAULT:A}" >> "$CFG"
 '''
 
 HOOKS_WIN = '''Write-Host "OK  Vault ready"
@@ -188,7 +192,6 @@ RULES = [
     # Student notes
     ("vault/How to Use.md", "Connect your tools if `/setup` asks: Gmail, Calendar and Drive at claude.ai, and Claude in Chrome for Canvas (type `/chrome` and turn it on by default).",
      "Connect your tools if `/setup` asks: Gmail, Calendar and Drive through ChatGPT's apps (type `/apps`), and sign in to Canvas once in Codex's browser. The first time, also trust the folder and its hooks (`/hooks`)."),
-    ("vault/How to Use.md", re.compile(r"## Argo-Link Web\n.*?\n\n", re.S), ""),  # the web app's panel runs Claude Code, so this edition leaves it out
     ("vault/How to Use.md", "Type `/usage` in Claude Code to see your plan's live limits.", "Type `/status` in Codex to see your plan's live limits."),
     ("vault/How to Use.md", "- Can't reach Canvas: make sure Chrome is open and the Claude extension is signed in, then type `/chrome`.",
      "- Can't reach Canvas: ask Codex to open Canvas in its browser, then sign in in that window."),
@@ -206,15 +209,19 @@ RULES = [
     ("install.sh", "(Claude: Settings → Privacy → Export data; ChatGPT:", "(ChatGPT:"),
     ("install.ps1", "your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents", "your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents"),
     ("install.ps1", "(Claude: Settings, Privacy, Export data; ChatGPT:", "(ChatGPT:"),
+    # Argo-Link Web: the panel runs Codex.
+    ("web/app/setup.ts", 'how.createEl("code", { text: "curl -fsSL https://claude.ai/install.sh | bash" });', 'how.createEl("code", { text: "curl -fsSL https://chatgpt.com/codex/install.sh | sh" });'),
+    ("web/app/setup.ts", 'how.createEl("code", { text: "irm https://claude.ai/install.ps1 | iex" });', 'how.createEl("code", { text: "npm install -g @openai/codex" });'),
+    ("web/server/term.ts", 'path.join(home, ".local", "bin"), path.join(home, ".claude", "local"), path.join(home, ".claude", "bin"),', 'path.join(home, ".local", "bin"), path.join(home, ".codex", "bin"),'),
+    ("access/START HERE.md", "- **A paid Claude plan** (Pro or Max). Claude Code needs it; you sign in yourself during setup.",
+     "- **A ChatGPT plan that includes Codex** (Plus, Pro, Business, Edu or Enterprise). You sign in yourself during setup."),
     ("vault/Tools.md", "| **Claude Code** | Anthropic's assistant that works inside your vault folder: it reads and writes your notes and runs the skills. Open it with **Argo-Link** on your Desktop | A paid Claude plan (Pro or Max) | Yes |",
      "| **Codex** | OpenAI's assistant that works inside your vault folder: it reads and writes your notes and runs the skills. Open it with **Argo-Link** on your Desktop | A ChatGPT plan that includes Codex | Yes |"),
-    ("vault/Tools.md", re.compile(r"\| \*\*Argo-Link Web\*\* \(Desktop, if you added it\).*?\n"), ""),
     ("vault/Tools.md", "| **The Claude app** | Claude Code in Anthropic's desktop app, if you chose it when installing |", "| **The Codex app** | Codex in OpenAI's desktop app, if you chose it when installing |"),
     ("vault/Tools.md", re.compile(r"\| \*\*Claude in Chrome\*\* \|.*?\n"), ""),
     ("vault/Tools.md", "| Connect them at claude.ai (Settings → Connectors) |", "| Turn them on with `/apps` in Codex |"),
     ("vault/Tools.md", "| **Playwright** | Public web pages in Claude's own browser, for research with no login | Already set up; needs Node.js, which the installer offers |",
      "| **Playwright** | Codex's own browser: public web pages, and Canvas and school sites once you sign in there yourself | Already set up; needs Node.js, which the installer offers |"),
-    ("vault/Tools.md", "## Bright add-ons (in Obsidian and Argo-Link Web)", "## Bright add-ons (in Obsidian)"),
     ("vault/Skills and Commands.md", "Copies new Claude Code, Codex, Claude.ai and ChatGPT chats", "Copies new Codex chats, other AI chats on this computer and ChatGPT exports"),
     ("vault/CLAUDE.md", "(Claude Code, Codex, Claude.ai, ChatGPT)", "(Codex, other coding assistants, ChatGPT)"),
     ("vault/CLAUDE.md", "new Claude Code and Codex chats and any Claude.ai or ChatGPT export zip", "new Codex and other coding-assistant chats and any ChatGPT export zip"),
@@ -229,8 +236,10 @@ GENERAL = [
     ("claude_usage.py", "codex_usage.py"), ("CLAUDE_BACKGROUND_JOB", "ARGO_BACKGROUND_JOB"), ("CLAUDE_BIN", "CODEX_BIN"),
     ("claude -p", "codex exec"), ("Claude Code", "Codex"), ("Claude Usage", "Codex Usage"), ("Claude Sessions", "Codex Sessions"),
     ("claude-session", "codex-session"), ("Claude session", "Codex session"), ("Claude in Chrome", "the Playwright browser"),
+    ("`AskUserQuestion`", "numbered choices in the chat (the student answers with the numbers)"),
     ("Claude", "Codex"), ("  - claude\n", "  - codex\n"),
 ]
+WEB_GENERAL = [("claude", "codex")]  # in Argo-Link Web only: the program's name, and the panel's own names in the code
 SLASH = re.compile(r"(?<![\w/.\\])/(setup|teach|guide|photo|todo)\b")  # skills are typed with $ in Codex
 LEFTOVER = re.compile(r"claude|anthropic", re.I)
 # Copied as they are: the importer reads each assistant's own chat folders (~/.claude, ~/.codex) by their real names.
@@ -240,7 +249,8 @@ VERBATIM = {"vault/.codex/scripts/import_history.py"}
 def convert(out):
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(KIT, out, ignore=lambda d, names: [n for n in names if n in LEAVE_OUT or n.endswith(".zip")])
+    shutil.copytree(KIT, out, ignore=lambda d, names: [n for n in names if n in LEAVE_OUT or n.endswith(".zip")
+                                                       or (Path(d) / n).relative_to(KIT).as_posix() in BUILT])
     for rel in DROP:
         (out / rel).unlink(missing_ok=rel == "publish.sh")  # publish.sh is never in the GitHub copy
     for a, b in MOVE:
@@ -276,7 +286,7 @@ def convert(out):
     for p in out.rglob("*"):
         if p.is_file() and p.suffix in TEXT and p.relative_to(out).as_posix() not in VERBATIM:
             text = p.read_text(encoding="utf-8")
-            for old, new in GENERAL:
+            for old, new in GENERAL + (WEB_GENERAL if p.relative_to(out).parts[0] == "web" else []):
                 text = text.replace(old, new)
             p.write_text(SLASH.sub(r"$\1", text), encoding="utf-8")
     shutil.copytree(FILES, out, dirs_exist_ok=True)
@@ -287,6 +297,17 @@ def convert(out):
     left += [str(p.relative_to(out)) for p in out.rglob("*") if LEFTOVER.search(p.name)]
     if left:
         sys.exit("codex/convert.py: Claude is still mentioned in the Codex edition:\n" + "\n".join(left))
+    # Build Argo-Link Web from the converted files, with the kit's own build packages (a kit that never installed them ships the source).
+    packages = KIT / "web" / "node_modules"
+    if packages.exists():
+        link = out / "web" / "node_modules"
+        os.symlink(packages, link, target_is_directory=True)
+        try:
+            built = subprocess.run(["node", "build.mjs"], cwd=out / "web", capture_output=True, text=True)
+        finally:
+            link.unlink()
+        if built.returncode:
+            sys.exit("codex/convert.py: Argo-Link Web didn't build for the Codex edition:\n" + built.stderr[-1500:])
     print(f"Codex edition: {out}")
 
 

@@ -1,0 +1,31 @@
+filters:
+  and:
+    - 'file.inFolder("output/Study Guides")'
+    - 'file.ext == "md"'
+
+properties:
+  file.name:
+    displayName: Note
+  course:
+    displayName: Course
+  type:
+    displayName: Kind
+  date:
+    displayName: Exam date
+  file.mtime:
+    displayName: Last edited
+
+views:
+  - type: table
+    name: By course
+    order:
+      - file.name
+      - type
+      - date
+      - file.mtime
+    sort:
+      - property: date
+        direction: DESC
+    groupBy:
+      property: course
+      direction: ASC

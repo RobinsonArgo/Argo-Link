@@ -2,6 +2,7 @@
 # Each comes from Obsidian's official plugin list; the installer takes the release that
 # matches the version in the plugin's manifest, the same way Obsidian does.
 homepage mirnovov/obsidian-homepage
+obsidian-tasks-plugin obsidian-tasks-group/obsidian-tasks
 obsidian-spaced-repetition st3v3nmw/obsidian-spaced-repetition
 omnisearch scambier/obsidian-omnisearch
 calendar liamcain/obsidian-calendar-plugin
@@ -11,6 +12,8 @@ obsidian-excalidraw-plugin zsviczian/obsidian-excalidraw-plugin
 rho-network clowsuzu/rho-network
 # Nebula isn't in Obsidian's official list yet (it's a beta, installed the way BRAT does: from its GitHub release).
 nebula 7evyr/obsidian-nebula
+# BRAT keeps Nebula and the Bright add-ons up to date from their GitHub releases each time Obsidian starts.
+obsidian42-brat TfTHacker/obsidian42-brat
 # Argo-Link's own add-ons, installed from their GitHub releases: Bright Anatomy (your vault as a 3D brain and body),
 # Bright Classes (Canvas classes, grades, study plan), Bright Career (internships and jobs), Bright Markets (market data).
 bright-anatomy RobinsonArgo/Bright-Anatomy

@@ -9,3 +9,5 @@ web/server/main.mjs
 code-key.pem
 *private*.pem
 *.key
+secret.key
+code-secret

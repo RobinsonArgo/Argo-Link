@@ -72,6 +72,47 @@ check("usage tracker writes its note", "# Claude Usage" in usage and "Wrote Clau
 check("no Windows-incompatible date formats in scripts", not any("%-" in l and "Windows can't" not in l for f in H.glob("*.py") for l in f.read_text(encoding="utf-8").splitlines()))
 if shutil.which("zsh"):
     check("To Do job script parses", subprocess.run(["zsh", "-n", str(H / "run_todo.sh")]).returncode == 0)
+    # The background jobs, with a stand-in for claude that records how it was called.
+    home = ROOT / "home"
+    (home / ".local/bin").mkdir(parents=True)
+    fake = home / ".local/bin/claude"
+    fake.write_text('#!/bin/sh\n[ "$1" = mcp ] && exit 0\nprintf "%s\\n" "$@" > "$HOME/called.txt"\n')
+    fake.chmod(0o755)
+    about = V / "About Me.md"
+    template = about.read_text(encoding="utf-8")
+
+    def job(name, features="", now=True):
+        about.write_text(template + "".join(f"- **{f}:** on\n" for f in features.split(",") if f), encoding="utf-8")
+        (home / "called.txt").unlink(missing_ok=True)
+        e = dict(os.environ, HOME=str(home), SV_NO_TABS="1", **({"ARGO_NOW": "1"} if now else {}))  # never touch the real Chrome
+        r = subprocess.run(["zsh", str(H / "run_todo.sh"), *([name] if name else [])], capture_output=True, text=True, env=e)
+        called = (home / "called.txt").read_text(encoding="utf-8") if (home / "called.txt").exists() else ""
+        return r.returncode, called
+
+    def tools(called):
+        return called.split("--allowedTools")[-1]
+
+    code, called = job("research")
+    check("research job does nothing until About Me turns it on", code == 0 and called == "" and not list((H / "logs").glob("research-*")))
+    code, called = job("research", "Nightly research")
+    check("research job, once on, runs its own prompt with web tools and no email or calendar tools",
+          code == 0 and "tonight's research" in called and "WebSearch" in tools(called) and "Gmail" not in tools(called) and "Calendar" not in tools(called), called[-300:])
+    code, called = job("tidy")
+    check("tidy job does nothing until About Me turns it on", code == 0 and called == "")
+    code, called = job("tidy", "Tidy job")
+    check("tidy job, once on, gets the tabs and may label and archive but never send or trash",
+          code == 0 and "Open tabs (JSON)" in called and "__label_thread" in tools(called) and "__unlabel_thread" in tools(called)
+          and not any(t in tools(called) for t in ("send", "trash", "delete", "reply", "create_event")), called[-300:])
+    code, called = job("", now=False)
+    check("To Do job can't add calendar events unless study blocks are on", code == 0 and "list_events" in tools(called) and "create_event" not in tools(called), called[-300:])
+    for f in (H / "logs").glob("todo-*.log"):
+        f.unlink()
+    code, called = job("", "Study blocks on my calendar", now=False)
+    check("To Do job may add study blocks once the student asks for them", code == 0 and "mcp__claude_ai_Google_Calendar__create_event" in tools(called), called[-300:])
+    check("an unknown job name is refused", subprocess.run(["zsh", str(H / "run_todo.sh"), "nope"], capture_output=True).returncode == 2)
+    about.write_text(template, encoding="utf-8")
+    for f in (H / "logs").glob("*"):
+        f.unlink() if f.name != ".keep" else None
 import time as _t
 _t.sleep(1.1)  # so the new note is newer than the index
 (V / "wiki/Concepts/Momentum.md").write_text("---\ntype: concept\n---\n# Momentum\nMass times velocity. Used in [[PHYS 101]].\n", encoding="utf-8")

@@ -1,0 +1,44 @@
+{
+  "pluginList": [
+    "RobinsonArgo/Bright-Anatomy",
+    "RobinsonArgo/Bright-Classes",
+    "RobinsonArgo/Bright-Career",
+    "RobinsonArgo/Bright-Markets",
+    "7evyr/obsidian-nebula"
+  ],
+  "pluginSubListFrozenVersion": [
+    {
+      "repo": "RobinsonArgo/Bright-Anatomy",
+      "version": "latest"
+    },
+    {
+      "repo": "RobinsonArgo/Bright-Classes",
+      "version": "latest"
+    },
+    {
+      "repo": "RobinsonArgo/Bright-Career",
+      "version": "latest"
+    },
+    {
+      "repo": "RobinsonArgo/Bright-Markets",
+      "version": "latest"
+    },
+    {
+      "repo": "7evyr/obsidian-nebula",
+      "version": "latest"
+    }
+  ],
+  "themesList": [],
+  "updateAtStartup": true,
+  "updateThemesAtStartup": true,
+  "enableAfterInstall": true,
+  "loggingEnabled": false,
+  "loggingPath": "BRAT-log",
+  "loggingVerboseEnabled": false,
+  "debuggingMode": false,
+  "notificationsEnabled": true,
+  "globalTokenName": "",
+  "personalAccessToken": "",
+  "selectLatestPluginVersionByDefault": false,
+  "allowIncompatiblePlugins": false
+}

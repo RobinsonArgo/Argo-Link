@@ -38,7 +38,10 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 | `output/Tidy` | Your saved Chrome tabs and email clean-ups, one note per day | say *"tidy my tabs and email"* |
 | `wiki/Courses` | One hub note per class | start here for anything about a class |
 | `wiki/Concepts` | Ideas that show up in more than one class | follow links into them |
-| `wiki/Planning` | Degree plan, schedules, applications | plan ahead |
+| `wiki/Planning` | Degree plan, schedules, applications, your Improvement Goals and the ideas waiting in the backlog | plan ahead |
+| `wiki/Projects/Learn and Do` | Small things to learn or try next, each tied to a note you already have | say *"pick my Learn and Do for the week"* |
+| `output/Assignments` | One note per assignment: instructions, PDF, and work as far as the class allows | open it from the task's 📂 line |
+| `output/Research` | What the nightly research found, one note per night | read the "Try this" list |
 | `output/Study Guides` | Study guides and `/guide` walkthroughs | study from them |
 | `output/Lessons` | `/teach` lessons | review a lesson |
 | `output/AI Comparisons` | The AI's attempts at work you've handed in, vs your grade | see where AI helps or doesn't |

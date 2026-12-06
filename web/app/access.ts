@@ -18,7 +18,7 @@ async function sendCode(code: string): Promise<{ access?: Access; error?: string
 
 // The box to paste a code into. Calls done() once a code is accepted.
 function codeForm(into: HTMLElement, button: string, done: (a: Access) => void): HTMLTextAreaElement {
-	const box = into.createEl("textarea", { cls: "access-code", attr: { rows: "4", spellcheck: "false", placeholder: "ARGO-2027-01-XXXXX-XXXXX-…", "aria-label": "Access code" } });
+	const box = into.createEl("textarea", { cls: "access-code", attr: { rows: "4", spellcheck: "false", placeholder: "123 456   or   ARGO-2027-01-XXXXX-…", "aria-label": "Access code" } });
 	const error = into.createDiv({ cls: "access-error" });
 	const go = into.createEl("button", { text: button, cls: "mod-cta" });
 	const send = async () => {
@@ -40,8 +40,8 @@ export function codeScreen(first: Access): Promise<Access> {
 		const screen = document.body.createDiv({ cls: "access-screen" });
 		const card = screen.createDiv({ cls: "access-card" });
 		card.createEl("h1", { text: "Argo-Link" });
-		card.createEl("p", { text: first.reason ?? "Argo-Link needs this month's access code." });
-		card.createEl("p", { cls: "access-note", text: "Paste the code you were given. It's checked on this computer and kept in your user folder, not in your notes. A code works for its month and one week more." });
+		card.createEl("p", { text: first.reason ?? "Argo-Link needs an access code." });
+		card.createEl("p", { cls: "access-note", text: "Type the 6-digit code, or paste the long one that starts with ARGO-. It's checked on this computer and kept in your user folder, not in your notes. It opens Argo-Link for the month and one week more." });
 		codeForm(card, "Unlock", (a) => { screen.remove(); done(a); }).focus();
 	});
 }
@@ -52,8 +52,8 @@ export function accessReminder(app: App, access: Access): void {
 	const enter = () => {
 		const m = new Modal(app);
 		m.setTitle("Enter an access code");
-		m.contentEl.createEl("p", { text: "Paste next month's code here as soon as you get it. The one you have keeps working until it runs out." });
-		codeForm(m.contentEl, "Save code", (a) => { m.close(); show(a); new Notice(`Code accepted for ${a.month}.`); }).focus();
+		m.contentEl.createEl("p", { text: "Enter your new code here: 6 digits, or the long one that starts with ARGO-. The one you have keeps working until it runs out." });
+		codeForm(m.contentEl, "Save code", (a) => { m.close(); show(a); new Notice(a.month === "forever" ? "Code accepted. It doesn't run out." : `Code accepted for ${a.month}.`); }).focus();
 		m.open();
 	};
 	const show = (a: Access) => {

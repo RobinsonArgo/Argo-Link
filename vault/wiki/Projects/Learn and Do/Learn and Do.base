@@ -1,0 +1,59 @@
+filters:
+  and:
+    - 'file.inFolder("wiki/Projects/Learn and Do/Ideas")'
+    - 'type == "idea"'
+
+properties:
+  file.name:
+    displayName: Idea
+  kind:
+    displayName: Learn / Do
+  interest:
+    displayName: Interest
+  status:
+    displayName: Status
+  effort:
+    displayName: Effort
+  start:
+    displayName: Start
+
+views:
+  - type: table
+    name: Up next
+    filters:
+      and:
+        - 'status != "done"'
+    order:
+      - file.name
+      - status
+      - kind
+      - interest
+      - effort
+      - start
+    sort:
+      - property: start
+        direction: ASC
+  - type: table
+    name: By status
+    groupBy:
+      property: status
+      direction: DESC
+    order:
+      - file.name
+      - kind
+      - interest
+      - effort
+      - start
+    sort:
+      - property: start
+        direction: ASC
+  - type: table
+    name: Done
+    filters:
+      and:
+        - 'status == "done"'
+    order:
+      - file.name
+      - kind
+      - interest
+      - start

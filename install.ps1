@@ -44,11 +44,11 @@ function Access([string[]]$A, [switch]$Quiet) {  # true when the checker says ye
   return $ok
 }
 if (-not (Access @("--check") -Quiet)) {
-  Write-Host "Argo-Link needs this month's access code." -ForegroundColor Cyan
-  Write-Host "Paste the code you were given (it starts with ARGO-) and press Enter."
+  Write-Host "Argo-Link needs an access code." -ForegroundColor Cyan
+  Write-Host "Type the 6-digit code, or paste the long one that starts with ARGO-, and press Enter."
   for ($try = 1; ; $try++) {
     if (Access @("--save", (Ask "Access code:" "" "SV_CODE"))) { break }
-    if ($try -ge 3 -or $env:SV_CODE) { Write-Host "Nothing was installed. Ask for this month's code, then run this again."; exit 1 }
+    if ($try -ge 3 -or $env:SV_CODE) { Write-Host "Nothing was installed. Ask for a code, then run this again."; exit 1 }
   }
 }
 [void](Access @("--check"))  # says so when the code runs out within a week
@@ -119,6 +119,8 @@ $Vault = if ($env:SV_VAULT) { $env:SV_VAULT } else { Ask "`nWhere should your va
 if (Test-Path "$Vault\.claude\scripts\vault_hooks.py") {
   Write-Host "`nUpdating the kit's files in your existing vault (your notes stay as they are)."
   robocopy "$Kit\vault\.claude" "$Vault\.claude" /E /XD logs /XF config.json /NFL /NDL /NJH /NJS /NP | Out-Null
+  # Notes a newer kit added (Improvement Goals, Learn and Do...) are copied in; nothing you already have is replaced.
+  robocopy "$Kit\vault" $Vault /E /XC /XN /XO /XD obsidian-config .claude raw /NFL /NDL /NJH /NJS /NP | Out-Null
 } else {
   Write-Host "`nCreating your vault at $Vault"
   New-Item -ItemType Directory -Force $Vault | Out-Null
@@ -164,7 +166,7 @@ if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Pa
       Write-Host "    Couldn't download the $id plugin. Add it later: Obsidian > Settings > Community plugins > Browse."
     }
   }
-  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy, Bright Classes, Bright Career, Bright Markets)"
+  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Tasks, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, BRAT, Bright Anatomy, Bright Classes, Bright Career, Bright Markets)"
 }
 # 5c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
 if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Path "$Kit\obsidian-themes.txt")) {
@@ -185,17 +187,22 @@ if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Pa
   }
 }
 
-# 6. The 7am To Do job (optional)
+# 6. Background jobs (optional). Two more come with the 7am job and stay off until setup turns them on:
+# research on the student's goals each night, and a tidy of their email twice a day.
 $Daily = $false
 if (Yes (Ask "`nEvery morning at 7, a background job can roll your To Do list forward. Set it up? [Y/n]" "y" "SV_DAILY")) {
   $Daily = $true
   if (-not $env:SV_NO_TASK) {
-    $action = New-ScheduledTaskAction -Execute "powershell.exe" `
-      -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Vault\.claude\scripts\run_todo.ps1`""
-    $triggers = @((New-ScheduledTaskTrigger -Daily -At 7am), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-    Register-ScheduledTask -TaskName "ArgoLinkTodo" -Action $action -Trigger $triggers -Settings $settings -Force | Out-Null
-    Write-Host "OK  7am job on (Task Scheduler: ArgoLinkTodo)"
+    function Add-Job([string]$Name, [string]$Job, $Triggers) {
+      $action = New-ScheduledTaskAction -Execute "powershell.exe" `
+        -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Vault\.claude\scripts\run_todo.ps1`" $Job"
+      Register-ScheduledTask -TaskName $Name -Action $action -Trigger $Triggers -Settings $settings -Force | Out-Null
+    }
+    Add-Job "ArgoLinkTodo" "todo" @((New-ScheduledTaskTrigger -Daily -At 7am), (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME))
+    Add-Job "ArgoLinkResearch" "research" @((New-ScheduledTaskTrigger -Daily -At "21:30"))
+    Add-Job "ArgoLinkTidy" "tidy" @((New-ScheduledTaskTrigger -Daily -At "12:30"), (New-ScheduledTaskTrigger -Daily -At "18:00"))
+    Write-Host "OK  7am job on (Task Scheduler: ArgoLinkTodo; nightly research and the tidy start when you turn them on in setup)"
   } else { Write-Host "OK  7am job skipped (test mode)" }
 }
 
@@ -255,7 +262,7 @@ if ($Web) {
 # 6c. Bring in what the student already has, only if they say yes
 Write-Host "`nArgo-Link can copy what's already on this computer into your vault, so Claude knows you from the first day:" -ForegroundColor Cyan
 Write-Host "  your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents (PDFs, Word, slides,"
-Write-Host "  notes) from Documents, Desktop, Downloads and OneDrive. If you say yes, setup also reads your school email,"
+Write-Host "  notes) from Documents, Desktop, Downloads and your cloud drive folders. If you say yes, setup also reads your school email,"
 Write-Host "  Google Drive and Canvas once you connect them, and turns all of it into notes: your classes, schedule,"
 Write-Host "  projects, skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed."
 Write-Host "  Then it sets up your add-ons for you (Career profile, Classes study hours, Markets watch list, Anatomy areas)"
@@ -282,7 +289,7 @@ New-Item -ItemType Directory -Force $Desktop | Out-Null
 $AccessDir = Join-Path $env:APPDATA "Argo-Link\access"
 New-Item -ItemType Directory -Force $AccessDir | Out-Null
 Copy-Item "$Kit\access\access_code.py" $AccessDir -Force
-if (Test-Path "$Kit\access\public-key.pem") { Copy-Item "$Kit\access\public-key.pem" $AccessDir -Force }
+foreach ($f in "public-key.pem", "secret.key") { if (Test-Path "$Kit\access\$f") { Copy-Item "$Kit\access\$f" $AccessDir -Force } }
 Write-Host "`nWhere do you want to use Argo-Link?" -ForegroundColor Cyan
 Write-Host "  1. A terminal window (recommended: it starts setup by itself)"
 Write-Host "  2. The Claude app (Claude Code in the desktop app, from claude.com/download)"
@@ -290,7 +297,7 @@ $Where = if ((Ask "Choose 1 or 2 [1]:" "1" "SV_WHERE") -eq "2") { "app" } else {
 $Launcher = Join-Path $Desktop "Argo-Link.cmd"
 # Until setup is done (About Me.md still has {{placeholders}}), it starts /setup by itself.
 Write-Utf8 $Launcher ("@echo off`r`nrem Opens Claude Code in your Argo-Link vault. Until setup is done, it starts setup by itself.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ncd /d `"$Vault`"`r`n" +
-  "rem This month's access code: asks for it when it is missing or has run out.`r`nuv run --no-project --python 3.12 python `"$AccessDir\access_code.py`" --ask`r`nif errorlevel 1 (echo Ask for this month's code, then open Argo-Link again. & pause & exit /b 1)`r`n" +
+  "rem This month's access code: asks for it when it is missing or has run out.`r`nuv run --no-project --python 3.12 python `"$AccessDir\access_code.py`" --ask`r`nif errorlevel 1 (echo Ask for a code, then open Argo-Link again. & pause & exit /b 1)`r`n" +
   "if `"$Where`"==`"app`" (`"$Claude`" --desktop & exit /b)`r`n" +
   "findstr /c:`"{{`" `"About Me.md`" >nul 2>&1`r`nif errorlevel 1 (`"$Claude`") else (`"$Claude`" `"/setup`")`r`n")
 Write-Host "OK  Desktop launcher: Argo-Link (right-click it > Pin to Start or Show more options > Pin to taskbar)"

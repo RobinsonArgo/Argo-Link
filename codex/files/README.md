@@ -9,7 +9,7 @@ This is the Codex version of Argo-Link: the same vault, skills and daily routine
 - A ChatGPT plan that includes Codex (Plus, Pro, Business, Edu or Enterprise).
 - About 20 minutes and your syllabi (PDFs are fine).
 - Obsidian (free). Obsidian Sync is **not** needed.
-- This month's access code, from the person who shared Argo-Link with you (see **Access code** below).
+- An access code, from the person who shared Argo-Link with you (see **Access code** below).
 
 ## Install on a Mac
 1. Unzip it if it's a zip, then double-click **Install Argo-Link.command**. If macOS says Apple could not verify it: click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from this folder into the window, and press Return.
@@ -37,7 +37,7 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | Opening routine | First Codex session each day: To Do, grades, catch-up, a short summary |
 | 7am job (optional) | Rolls To Do forward every morning, even before you open anything |
 | Add-ons (separate downloads) | **[Bright Classes](https://github.com/RobinsonArgo/Bright-Classes)** (your Canvas classes, schedule, grades and study plan) and **[Bright Career](https://github.com/RobinsonArgo/Bright-Career)** (internships and jobs that fit you). Each installs on its own, but runs only in an Argo-Link vault; their skills come with Argo-Link |
-| What you already have (optional, asked first) | The installer shows what it found and asks before copying anything: your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents from Documents, Desktop and Downloads, into `raw/Chats` and `raw/Documents`. Setup then reads those, plus your school email, Google Drive and Canvas, and writes your classes, schedule, four-year plan, projects and resume. Everything stays on your computer, keys found in chats are blanked out, and the originals aren't changed |
+| What you already have (optional, asked first) | The installer shows what it found and asks before copying anything: your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents from Documents, Desktop, Downloads and your cloud drive folders (iCloud Drive, Google Drive, OneDrive, Dropbox), into `raw/Chats` and `raw/Documents`. Setup then reads those, plus your school email, Google Drive and Canvas, and writes your classes, schedule, four-year plan, projects and resume. Everything stays on your computer, keys found in chats are blanked out, and the originals aren't changed |
 | Class notes by topic | Say "build my class notes": one detailed note per topic and per reading, organized under each class |
 | Lecture transcription (optional) | Recordings (or iPhone Voice Memos on a Mac) → on-device transcript → notes |
 | Connected tools | Gmail, Google Calendar and Drive (ChatGPT's apps, `/apps`), Playwright (Codex's own browser, where you sign in to Canvas once) and Context7 (coding docs). Nothing needs a paid API key |
@@ -46,15 +46,20 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | Obsidian plugins and look | Homepage, Spaced Repetition (flashcards), Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network (your vault as a galaxy), Nebula (a 3D constellation, a beta plugin from its GitHub release) and **[Bright Anatomy](https://github.com/RobinsonArgo/Bright-Anatomy)**, Argo-Link's own plugin (your vault as a glowing 3D brain and body: classes in the brain, your most-connected notes as the spine), plus the dark Rho Zero theme. All downloaded from their official sources during install |
 | AI comparisons (optional) | After you hand work in, the AI's attempt next to your real grade |
 
-The vault's settings live inside it (`.codex/` and `.agents/`), so Codex works as before in your other folders. The installer adds only Obsidian's skills plugin to Codex itself, and Codex remembers that you trusted the vault. To remove Argo-Link, delete the vault folder and the Desktop launcher, plus the 7am job: on a Mac `~/Library/LaunchAgents/com.argolink.todo.plist`, on Windows the **ArgoLinkTodo** task in Task Scheduler.
+The vault's settings live inside it (`.codex/` and `.agents/`), so Codex works as before in your other folders. The installer adds only Obsidian's skills plugin to Codex itself, and Codex remembers that you trusted the vault. To remove Argo-Link, delete the vault folder and the Desktop launcher, plus the background jobs: on a Mac `~/Library/LaunchAgents/com.argolink.todo.plist`, `com.argolink.research.plist`, `com.argolink.tidy.plist` and `com.brightcareer.search.plist`, on Windows the **ArgoLinkTodo**, **ArgoLinkResearch** and **ArgoLinkTidy** tasks in Task Scheduler.
+
+## Argo-Link Web
+The installer can also add **Argo-Link Web**: your notes, the Bright add-ons and Codex in one browser window, on this computer only. Double-click **Argo-Link Web** on your Desktop, or bookmark `http://127.0.0.1:4848` (on a Mac the installer can keep it running so the bookmark always opens). It works on the same vault folder as Obsidian, so use them side by side. The **Codex** tab has a button for each everyday job; it shows the exact request before it runs, and Codex asks for your OK in the panel.
 
 ## Access code
-Argo-Link asks for an access code that changes every month. You get it from the person who shared Argo-Link with you.
-- **When it asks:** the installer asks before it installs anything, and the Argo-Link launcher asks when the code is missing or has run out.
-- **How long it lasts:** a code works for its month and 7 days into the next. In the last week Argo-Link says "Ask for next month's code"; paste the new one in when you have it.
+Argo-Link asks for an access code. You get it from the person who shared Argo-Link with you.
+- **A 6-digit code:** it changes every 30 seconds, like the code from an authenticator app, so ask for it when you are ready to type it. Entering one opens Argo-Link for the rest of the month and 7 days more.
+- **A long code** that starts with `ARGO-` and the month works the same way and can be sent ahead of time. Copy and paste it.
+- **A permanent code:** some people are given a code that starts with `ARGO-FOREVER-`. It is entered once and never runs out.
+- **When it asks:** the installer asks before it installs anything, and the Argo-Link launcher asks when your access is missing or has run out. In the last week Argo-Link says "Ask for next month's code".
 - **Where it's kept:** in your user folder (`~/.argo-link/code` on a Mac, `%APPDATA%\Argo-Link\code` on Windows), never in your vault.
-- **How it's checked:** on your computer, offline. A code is a digital signature over the month (Ed25519). The kit holds only the public key (`access/public-key.pem`), which can check a code but can't make one. Nothing is sent anywhere and there is no account.
-- **What it is and isn't:** it stops casual sharing. It is not strong protection: this code is public, so someone who can program could remove the check from their own copy.
+- **How it's checked:** on your computer, offline. Nothing is sent anywhere and there is no account. Long and permanent codes are digital signatures (Ed25519) checked with the public key in `access/public-key.pem`. 6-digit codes are checked with a secret that comes only inside the download you were handed, so a copy taken straight from GitHub can't use them.
+- **What it is and isn't:** it stops casual sharing. It is not strong protection: someone who can program could remove the check from their own copy, or read the secret out of a download.
 
 ## Something not working?
 Check the table at the end of the [Setup Guide](docs/Setup%20Guide.md#if-something-goes-wrong). Still stuck: [report a problem](https://github.com/RobinsonArgo/Argo-Link/issues/new?template=bug_report.yml) and say you use the Codex version (never paste passwords or keys).

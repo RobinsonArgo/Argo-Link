@@ -180,6 +180,11 @@ async function boot(): Promise<void> {
 	app.workspace.on("editor-change", count);
 	app.metadataCache.on("resolved", count);
 	accessReminder(app, access);
+	// Once: how to get back here. A page can't add a bookmark itself, so say how.
+	if (!store.get("bookmark-hint")) {
+		store.set("bookmark-hint", "1");
+		new Notice(`Bookmark this page (${navigator.platform.startsWith("Mac") ? "Cmd" : "Ctrl"}+D) so you can always get back to it. If it ever doesn't load, double-click Argo-Link Web on your Desktop.`, 15000);
+	}
 	app.vault.on("connection", (ok: boolean) => { online.setText(ok ? "" : "Lost the connection to Argo-Link Web on this computer. Reconnecting…"); online.toggleClass("is-error", !ok); });
 
 	// ---- commands ----

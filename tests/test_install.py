@@ -21,7 +21,7 @@ shutil.rmtree(SB, ignore_errors=True)
 SB.mkdir()
 V = SB / "Argo-Link"
 env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
-           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_WEB="y", SV_NO_NPM="1", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code())
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_WEB="y", SV_WEB_ALWAYS="y", SV_NO_NPM="1", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code())
 # A stand-in for Claude Code, so a machine without it (like CI) never downloads the real one.
 (SB / ".local/bin").mkdir(parents=True)
 (SB / ".local/bin/claude").write_text("#!/bin/sh\n")
@@ -48,11 +48,26 @@ check("scripts executable", os.access(V / ".claude/scripts/run_todo.sh", os.X_OK
 plist = plistlib.loads((SB / "Library/LaunchAgents/com.argolink.todo.plist").read_bytes())
 check("7am job points at this vault", plist["ProgramArguments"][1] == str(V / ".claude/scripts/run_todo.sh")
       and plist["StartCalendarInterval"] == {"Hour": 7, "Minute": 0})
+jobs = {n: plistlib.loads((SB / f"Library/LaunchAgents/com.argolink.{n}.plist").read_bytes()) for n in ("research", "tidy")}
+check("research and tidy jobs run the same script with their job name, at their times",
+      all(j["ProgramArguments"][1:] == [str(V / ".claude/scripts/run_todo.sh"), n] for n, j in jobs.items())
+      and jobs["research"]["StartCalendarInterval"] == {"Hour": 21, "Minute": 30}
+      and jobs["tidy"]["StartCalendarInterval"] == [{"Hour": 12, "Minute": 30}, {"Hour": 18, "Minute": 0}], str(jobs))
+check("new vault has the goals, research, assignments and Learn and Do notes, and the startup tab plugin",
+      all((V / p).exists() for p in ("wiki/Planning/Improvement Goals.md", "wiki/Planning/Improvement Backlog.md", "wiki/Planning/Deadlines.base",
+          "output/Research/Research.md", "output/Assignments/Assignments.md", "wiki/Projects/Learn and Do/Learn and Do Map.md", "templates/Idea.md"))
+      and "open-todo:open-todo-tab" in (V / (".obsi" + "dian") / "plugins/homepage/data.json").read_text()
+      and (V / (".obsi" + "dian") / "plugins/open-todo/main.js").exists()
+      and "RobinsonArgo/Bright-Career" in (V / (".obsi" + "dian") / "plugins/obsidian42-brat/data.json").read_text())
 launcher = (SB / "Desktop/Argo-Link.command").read_text()
 check("Desktop launcher opens Claude in the vault", f'cd "{V}"' in launcher and os.access(SB / "Desktop/Argo-Link.command", os.X_OK))
 web = SB / "Desktop/Argo-Link Web.command"
 check("Argo-Link Web launcher starts the app on this vault and opens the browser", web.exists() and os.access(web, os.X_OK)
       and f'"{SB}/.local/share/argo-link-web/server/main.mjs" "{V}" --open' in web.read_text())
+webjob = SB / "Library/LaunchAgents/com.argolink.web.plist"
+check("Argo-Link Web's start-at-login job runs the server on the vault, without opening a browser",
+      webjob.exists() and plistlib.loads(webjob.read_bytes())["ProgramArguments"][2].endswith(f'exec node "{SB}/.local/share/argo-link-web/server/main.mjs" "{V}"')
+      and plistlib.loads(webjob.read_bytes())["RunAtLoad"] is True)
 check("Argo-Link Web copied outside the vault, without tests", (SB / ".local/share/argo-link-web/server/main.ts").exists()
       and not (SB / ".local/share/argo-link-web/tests").exists() and not (V / "web").exists())
 check("launcher starts /setup until setup is done", 'grep -q \'{{\' "About Me.md"' in launcher and '"/setup"' in launcher)
@@ -65,6 +80,7 @@ check("installer shows what it would bring in first", "Found on this computer:" 
 
 # Simulate a used vault, then update
 (V / "To Do.md").write_text("MY OWN TODO\n")
+(V / "wiki/Planning/Improvement Goals.md").unlink()  # like a vault made before the kit had this note
 (V / ".claude/scripts/config.json").write_text('{"classes": [{"name": "X", "days": "M", "start": "09:00"}]}')
 (V / ".obsidian/app.json").write_text('{"mine": true}')
 (V / ".claude/scripts/open-prompt.md").write_text("OLD")
@@ -75,6 +91,8 @@ check("saying no to Argo-Link Web adds no launcher", not web.exists())
 check("choosing the app makes the launcher open the Claude app", '[[ "app" == app ]] && exec' in (SB / "Desktop/Argo-Link.command").read_text())
 check("second run exits 0 in update mode", r.returncode == 0 and "Updating the kit's files" in r.stdout, r.stdout[-300:])
 check("notes untouched on update", (V / "To Do.md").read_text() == "MY OWN TODO\n")
+check("update adds notes a newer kit brought, without re-adding the inbox's starter note twice",
+      (V / "wiki/Planning/Improvement Goals.md").exists() and not (V / "obsidian-config").exists())
 check("config.json kept on update", '"X"' in (V / ".claude/scripts/config.json").read_text())
 check("Obsidian settings kept on update", (V / ".obsidian/app.json").read_text() == '{"mine": true}')
 check("kit scripts refreshed on update", (V / ".claude/scripts/open-prompt.md").read_text() != "OLD")

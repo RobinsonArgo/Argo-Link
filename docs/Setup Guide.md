@@ -3,20 +3,20 @@
 Every step, with a check after each one. If a check doesn't match, use the table at the end.
 
 ## 1. Run the installer (5 min)
-- **Have this month's access code ready.** The installer asks for it first and installs nothing without it. It starts with `ARGO-` and is long, so copy and paste it. A code works for its month and 7 days more; when Argo-Link says "Ask for next month's code", ask the person who shared it with you.
+- **Have an access code ready.** The installer asks for it first and installs nothing without it. It is either a 6-digit code that changes every 30 seconds (ask for it right when the installer asks) or a long code that starts with `ARGO-` (copy and paste it). A code opens Argo-Link for the month and 7 days more; when Argo-Link says "Ask for next month's code", ask the person who shared it with you.
 - **Mac:** unzip the kit if it came as a zip, then double-click **Install Argo-Link.command** in the kit folder. If macOS says Apple could not verify it (this happens when the kit came as a download, not from a flash drive): click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from the kit folder into the window, and press Return.
 - **Windows:** if the kit came as a zip, right-click it → **Extract All** first. Then double-click **Install Argo-Link.cmd**. If Windows says "Windows protected your PC": More info → Run anyway. It also installs **uv** (brings its own Python; Windows doesn't include one).
 - It finds or installs **Claude Code** (Anthropic's official installer) and **Obsidian** (the official release from Obsidian's GitHub, about 230 MB on a Mac, 340 MB on Windows). If the Obsidian download fails, it opens obsidian.md/download instead.
 - **Where should your vault go?** Press Return/Enter for `Argo-Link` in your home folder. On a Mac, choose iCloud only if you want the vault on your iPhone too (see [Obsidian without Sync](Obsidian%20without%20Sync.md)).
 - **Node.js?** Press Return/Enter for yes. It's free and lets Claude use its own browser (Playwright).
 - **Where do you want to use Argo-Link?** Press Return/Enter for Terminal (it starts setup by itself), or choose 2 for the Claude app. Run the installer again to switch.
-- **7am job?** Press Return/Enter for yes. (Mac: a launchd job. Windows: a Task Scheduler task called ArgoLinkTodo.)
+- **7am job?** Press Return/Enter for yes. (Mac: a launchd job. Windows: a Task Scheduler task called ArgoLinkTodo.) Two more jobs come with it and stay off until you turn them on during setup: research on your goals at 9:30pm, and a tidy of your tabs and email at 12:30pm and 6pm.
 - **Start setup now?** Press Return/Enter for yes. Obsidian opens on your new vault, and a window opens with Argo-Link already running /setup (close Obsidian before installing so this works).
 - **Check:** it ends with "All set", an Argo-Link icon appears on your Desktop, and Obsidian and Argo-Link open.
 
 ## 2. Open the vault in Obsidian (1 min)
 The installer opens it for you. If it didn't (Obsidian was already open): Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
-- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 10 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
+- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 16 plugins, all switched on, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
 
 ## 3. Connect Gmail, Calendar, Drive and Chrome (3 min)
 - Go to claude.ai → Settings → Connectors: connect **Gmail**, **Google Calendar** and **Google Drive** (free with the Claude plan; sign in with the school Google account if school email is Gmail).

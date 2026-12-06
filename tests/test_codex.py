@@ -29,6 +29,8 @@ check("rules file is AGENTS.md", (OUT / "vault/AGENTS.md").exists() and not (OUT
 check("skills and commands are Codex skills",
       all((OUT / f"vault/.agents/skills/{s}/SKILL.md").exists() for s in ("setup", "teach", "guide", "photo", "todo"))
       and (OUT / "vault/.agents/skills/todo/SKILL.md").read_text().startswith("---\nname: todo\n"))
+skills = "".join(f.read_text(encoding="utf-8") for f in (OUT / "vault/.agents/skills").rglob("SKILL.md"))
+check("no Claude-only question tool; setup has the source checklist", "AskUserQuestion" not in skills and "numbered choices in the chat" in skills and "Sources.json" in skills and "Handshake" in skills)
 check("hooks.json is valid", "{{SCRIPTS}}" in (OUT / "vault/.codex/hooks.json").read_text()
       and json.loads((OUT / "vault/.codex/hooks.json").read_text())["hooks"]["PreToolUse"])
 
@@ -40,10 +42,17 @@ if sys.platform == "darwin":
     (H / ".local/bin/codex").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k != "CODEX_HOME"}
     env.update(STUDY_VAULT_HOME=str(H), SV_VAULT=str(V), SV_VAULT_CHOICE="1", SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1",
-               SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_OBSIDIAN_SKILLS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code())
+               SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_OBSIDIAN_SKILLS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code(),
+               SV_WEB="y", SV_WEB_ALWAYS="y", SV_NO_NPM="1")
     for run in ("fresh install", "update"):
         r = subprocess.run(["/bin/zsh", str(OUT / "install.sh")], env=env, capture_output=True, text=True)
         check(f"{run} exits 0", r.returncode == 0, r.stdout[-500:] + r.stderr[-500:])
+    web = H / ".local/share/argo-link-web"
+    check("Argo-Link Web is installed with a Desktop launcher, and its panel runs Codex",
+          (H / "Desktop/Argo-Link Web.command").exists() and "codex" in (web / "server/term.ts").read_text() and '"$setup"' in (web / "app/codex.ts").read_text()
+          and not (web / "app/claude.ts").exists())
+    cfg = next(f for f in ((SB / "codexhome/config.toml"), (H / ".codex/config.toml")) if f.exists()).read_text() if any(f.exists() for f in ((SB / "codexhome/config.toml"), (H / ".codex/config.toml"))) else ""
+    check("the vault is marked trusted in a form Codex accepts (a quoted word)", 'trust_level = "trusted"' in cfg, cfg[-200:])
     hooks = json.loads((V / ".codex/hooks.json").read_text())
     guard = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     check("hooks point at this vault's scripts", f'"{V}/.codex/scripts/vault_hooks.py" guard' in guard, guard)

@@ -2,14 +2,17 @@
 
   python3 .claude/scripts/import_history.py <vault> --scan     # only counts what's there; changes nothing
   python3 .claude/scripts/import_history.py <vault>            # copies it in
+  python3 .claude/scripts/import_history.py <vault> --list     # copies it in and names each new file
 
 What it brings in (each can be turned off):
   - Claude Code chats  (~/.claude/projects)            -> raw/Chats/Claude Code/
   - Codex chats        (~/.codex/sessions)             -> raw/Chats/Codex/
   - Claude.ai and ChatGPT exports (the zip each app emails you, found in raw/Inbox or Downloads)
                                                        -> raw/Chats/Claude/ and raw/Chats/ChatGPT/
-  - Documents (PDF, Word, slides, sheets, notes) from Documents, Desktop and Downloads
+  - Documents (PDF, Word, slides, sheets, notes) from Documents, Desktop and Downloads, and from
+    iCloud Drive, Google Drive, OneDrive and Dropbox if their folders are on this computer
                                                        -> raw/Documents/<folder>/
+    (files kept only in the cloud are downloaded as they're copied, so the first run can take a while)
 
 Chats become one Markdown note each: just what was said, no tool output. Keys and tokens that
 show up in chats are blanked out. Running it again only adds what's new or changed.
@@ -32,8 +35,28 @@ HOME = Path(os.environ.get("STUDY_VAULT_HOME") or Path.home())
 DOC_TYPES = {".pdf", ".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls", ".csv", ".md", ".txt", ".rtf", ".odt", ".pages", ".key", ".numbers", ".epub", ".tex"}
 SKIP_DIRS = {"node_modules", "Library", "Applications", "site-packages", "__pycache__", "venv", ".venv", "env", "dist", "build", "target", "vendor", "Pods", "DerivedData"}
 MAX_FILE = 50 * 2**20
-# Windows often keeps Documents and Desktop in OneDrive
-DOC_FOLDERS = [HOME / "Documents", HOME / "Desktop", HOME / "Downloads", HOME / "OneDrive" / "Documents", HOME / "OneDrive" / "Desktop"]
+CLOUD_NAMES = {"GoogleDrive": "Google Drive", "OneDrive": "OneDrive", "Dropbox": "Dropbox", "iCloudDrive": "iCloud Drive", "Box": "Box"}
+
+
+def doc_folders(vault: Path) -> list[tuple[Path, str]]:
+    """(folder, its name under raw/Documents) for every place a student's documents usually are, plus the folders they named in setup."""
+    out = [(HOME / n, n) for n in ("Documents", "Desktop", "Downloads")]
+    try:
+        named = json.loads((vault / "raw/Profile/Sources.json").read_text(encoding="utf-8")).get("folders") or []
+    except (OSError, ValueError, AttributeError):
+        named = []
+    for f in named:
+        p = Path(HOME / f[2:]) if str(f).startswith("~/") else Path(str(f)).expanduser()
+        out.append((p, safe(p.name)))
+    out.append((HOME / "Library" / "Mobile Documents" / "com~apple~CloudDocs", "iCloud Drive"))  # Mac
+    cloud = HOME / "Library" / "CloudStorage"  # Mac: Google Drive, OneDrive, Dropbox and Box each get a folder here
+    if cloud.is_dir():
+        for d in sorted(cloud.iterdir()):
+            out.append((d, CLOUD_NAMES.get(d.name.split("-")[0], d.name.split("-")[0])))  # the part after "-" is an email address
+    # Windows (and older Mac apps) keep them in the home folder; Windows often puts Documents and Desktop inside OneDrive
+    out += [(HOME / "OneDrive", "OneDrive"), (HOME / "iCloudDrive", "iCloud Drive"), (HOME / "Dropbox", "Dropbox"),
+            (HOME / "Google Drive", "Google Drive"), (HOME / "My Drive", "Google Drive")]
+    return out
 SECRETS = re.compile(r"\b(sk-ant-[\w-]{20,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{35}|ya29\.[\w-]{20,})")
 TAGGED = re.compile(r"<(system-reminder|command-[\w-]+|local-command-[\w-]+|task-notification|environment_context|user_instructions)>.*?</\1>", re.S)
 
@@ -231,17 +254,19 @@ def exports(vault: Path) -> tuple[list[Chat], list[Path]]:
     return chats, found
 
 
-def documents(vault: Path, folders: list[Path], max_bytes: int) -> list[tuple[Path, Path]]:
+def documents(vault: Path, folders: list[tuple[Path, str]], max_bytes: int) -> list[tuple[Path, Path]]:
     """(source, destination) for each document worth copying, biggest folders' clutter skipped."""
-    vault_r, out, total = vault.resolve(), [], 0
-    for top in folders:
+    vault_r, out, total, seen = vault.resolve(), [], 0, set()
+    for top, label in folders:
         if not top.is_dir():
             continue
         for d, dirs, files in os.walk(top):
             here = Path(d)
-            if here.resolve() == vault_r or vault_r in here.resolve().parents:
+            real = here.resolve()
+            if real == vault_r or vault_r in real.parents or real in seen:  # a folder reached twice (Documents kept in iCloud or OneDrive) is copied once
                 dirs[:] = []
                 continue
+            seen.add(real)
             dirs[:] = sorted(x for x in dirs if not x.startswith(".") and x not in SKIP_DIRS and not x.endswith((".app", ".photoslibrary", ".bundle")))
             for name in sorted(files):
                 src = here / name
@@ -254,7 +279,6 @@ def documents(vault: Path, folders: list[Path], max_bytes: int) -> list[tuple[Pa
                 if not size or size > MAX_FILE or total + size > max_bytes:
                     continue
                 total += size
-                label = " ".join(top.relative_to(HOME).parts) if HOME in top.parents else top.name
                 out.append((src, vault / "raw" / "Documents" / label / src.relative_to(top)))
     return out
 
@@ -265,9 +289,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("vault")
     ap.add_argument("--scan", action="store_true", help="only count what would come in")
+    ap.add_argument("--list", action="store_true", help="also print each new chat and document, one per line")
     ap.add_argument("--no-chats", action="store_true")
     ap.add_argument("--no-docs", action="store_true")
-    ap.add_argument("--docs", nargs="*", help="folders to copy documents from (default: Documents, Desktop, Downloads)")
+    ap.add_argument("--docs", nargs="*", help="folders to copy documents from (default: Documents, Desktop, Downloads and cloud drive folders)")
     ap.add_argument("--max-gb", type=float, default=2.0, help="most document space to copy (default 2 GB)")
     a = ap.parse_args()
     vault = Path(a.vault).expanduser()
@@ -280,7 +305,7 @@ def main() -> int:
         chats = claude_code() + codex()
         more, zips = exports(vault)
         chats += more
-    docs = [] if a.no_docs else documents(vault, [Path(x).expanduser() for x in a.docs] if a.docs is not None else DOC_FOLDERS, int(a.max_gb * 2**30))
+    docs = [] if a.no_docs else documents(vault, [(Path(x).expanduser(), Path(x).expanduser().name) for x in a.docs] if a.docs is not None else doc_folders(vault), int(a.max_gb * 2**30))
 
     by_source: dict[str, int] = {}
     for c in chats:
@@ -298,11 +323,14 @@ def main() -> int:
         return 0
 
     new_chats = changed = copied = 0
+    added: list[Path] = []
     for c in chats:
         p = c.path(vault)
         if p.exists() and p.stat().st_mtime >= getattr(c, "mtime", 0):
             continue
         new_chats += not p.exists()
+        if not p.exists():
+            added.append(p)
         changed += p.exists()
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(c.markdown(), encoding="utf-8")
@@ -313,9 +341,13 @@ def main() -> int:
         try:
             shutil.copy2(src, dst)
             copied += 1
+            added.append(dst)
         except OSError:
             pass
     print(f"Brought in {new_chats} new chats ({changed} updated) and {copied} documents.")
+    if a.list:
+        for f in added:
+            print(f"  {f.relative_to(vault).as_posix()}")
     return 0
 
 

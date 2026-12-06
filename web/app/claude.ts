@@ -139,7 +139,7 @@ export function catchAddonRequests(panel: ClaudePanel): void {
 	}
 	new MutationObserver((changes) => {
 		for (const c of changes) for (const n of c.addedNodes) {
-			if (!(n instanceof HTMLElement) || !n.matches(".notice") || !/Paste it into Claude Code/.test(n.textContent ?? "") || !copied) continue;
+			if (!(n instanceof HTMLElement) || !n.matches(".notice") || !/Paste it into /.test(n.textContent ?? "") || !copied) continue;
 			n.remove();
 			panel.ask(copied);
 		}

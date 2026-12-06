@@ -14,7 +14,7 @@ Every tool Argo-Link uses, what it is for, and whether you need it. For what to 
 | --- | --- | --- | --- |
 | **Claude Code** | Anthropic's assistant that works inside your vault folder: it reads and writes your notes and runs the skills. Open it with **Argo-Link** on your Desktop | A paid Claude plan (Pro or Max) | Yes |
 | **Obsidian** | The app you read and write your notes in. Your vault is a plain folder of Markdown files, so the notes stay yours | Free (Obsidian Sync is not needed) | Yes; the installer adds it |
-| **Access code** | A code that changes every month, from the person who shared Argo-Link with you. Checked on your computer; kept in your user folder, not your vault | Free | Yes |
+| **Access code** | A 6-digit or long code from the person who shared Argo-Link with you, entered about once a month. Checked on your computer; kept in your user folder, not your vault | Free | Yes |
 | **A Mac or Windows PC** | macOS 13 or later, or Windows 10/11 | | Yes |
 
 Everything below is optional. Argo-Link works without it, and `/setup` helps you turn each one on.
@@ -52,7 +52,9 @@ Setup tailors each one to you ("set up my add-ons" does it again).
 ## Obsidian plugins in this vault
 | Plugin | Use it for |
 | --- | --- |
-| **Homepage** | Opens [[Home]] when Obsidian starts |
+| **Homepage** | Opens [[Home]] when Obsidian starts, then To Do and Bright Classes in their own tabs |
+| **Tasks** | Reads the 📅 dates on To Do lines, so you can list what's due |
+| **BRAT** | Keeps the Bright add-ons and Nebula up to date each time Obsidian starts |
 | **Spaced Repetition** | Flashcards. Say "make flashcards for…" |
 | **LaTeX Suite** | Typing math quickly as `$...$` |
 | **Excalidraw** | Drawings and diagrams by hand |
@@ -67,6 +69,9 @@ Setup tailors each one to you ("set up my add-ons" does it again).
 | --- | --- |
 | **Lecture transcription** | Turns recordings into text on your computer; nothing is uploaded. Say "process my lectures" |
 | **7am job** (if you chose it) | Rolls [[To Do]] forward every morning before you open anything |
+| **Tidy job** (off until you turn it on in `/setup`) | At 12:30pm and 6pm: saves open Chrome tabs to a note (Mac), labels email, archives only newsletters |
+| **Nightly research** (off until you turn it on in `/setup`) | At 9:30pm: researches your goals on the web and writes a note with ideas. It only proposes |
+| **Bright Career's background search** (Mac) | Looks for openings every 30 minutes while the add-on's search window is on, even with Obsidian closed |
 | **Opening routine** | The first Claude Code session each day checks To Do and sums up the day |
 | **Self-connect check** | After every reply, makes sure each new note links both ways to the notes it relates to |
 | **Source guard** | Stops edits to your original sources in `raw/Sources` |

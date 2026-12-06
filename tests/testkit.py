@@ -13,6 +13,7 @@ import make_code  # noqa: E402
 from make_code import ac  # noqa: E402
 
 SEED = os.urandom(32)
+SECRET = os.urandom(32)  # for 6-digit codes
 THIS_MONTH = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m")
 
 
@@ -29,4 +30,5 @@ def locked_copy(kit=KIT):
     out = Path(tempfile.mkdtemp(prefix="svk-kit-")) / "kit"
     shutil.copytree(kit, out, ignore=shutil.ignore_patterns("node_modules", "dist", ".git", "__pycache__", ".DS_Store"))
     (out / "access" / "public-key.pem").write_text(public_pem())
+    (out / "access" / "secret.key").write_text(SECRET.hex() + "\n")  # the real one only ever sits in a student download
     return out

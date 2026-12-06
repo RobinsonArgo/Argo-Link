@@ -4,6 +4,11 @@
 A code looks like ARGO-2027-01-XXXXX-XXXXX-... It is a signature over the month, made with a private key that
 only the person who hands out the codes has. This file can only CHECK a code, using the public key next to it
 (public-key.pem); it cannot make one. A code works for its month and 7 days into the next.
+A permanent code (ARGO-FOREVER-0001-...) is a signature over its number and never runs out.
+
+A short code is 6 digits and changes every 30 seconds, like an authenticator app. It is worked out from a
+secret (secret.key next to this file) that only comes inside the download a student is handed, never from
+GitHub. Entering one opens Argo-Link for the rest of the month and 7 days more.
 
   access_code.py --check        exit 0 if this computer may use Argo-Link (a saved code that still works)
   access_code.py --save CODE    check a code and remember it for this user
@@ -14,6 +19,7 @@ The same rules are in web/server/access_code.mjs (for Node); change them togethe
 """
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -35,6 +41,32 @@ def user_dir():
 
 def private_key_file():
     return Path.home() / ".argo-link" / "code-key.pem"
+
+
+STEP = 30  # seconds a short code lasts
+
+
+def secret(path=None):
+    """The secret short codes are made from, or None when this copy has none (then only long codes work)."""
+    for f in ([Path(path)] if path else [Path(__file__).with_name("secret.key"), Path.home() / ".argo-link" / "code-secret"]):
+        try:
+            data = bytes.fromhex(f.read_text().strip())
+            if len(data) >= 16:
+                return data
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def short_code(key, when):
+    """The 6-digit code for the 30 seconds that contain `when` (seconds since 1970)."""
+    mac = hmac.new(key, b"argo-link:pass:%d" % (int(when) // STEP), hashlib.sha256).digest()
+    return "%06d" % (int.from_bytes(mac[:4], "big") % 1000000)
+
+
+def unlock_record(key, month):
+    """What is saved after a short code is accepted: proof, for that month, that one was entered."""
+    return "ARGO-PASS-%s-%s" % (month, hmac.new(key, ("argo-link:unlock:" + month).encode(), hashlib.sha256).hexdigest()[:32].upper())
 
 
 def pem_bytes(text):
@@ -159,6 +191,16 @@ def parse(code):
     return m.group(1) + "-" + m.group(2), sig
 
 
+def parse_forever(code):
+    """(number, signature) from a permanent code, or None."""
+    m = re.match(r"^ARGO-?FOREVER-?(\d{4})-?([0-9A-Z-]+)$", re.sub(r"\s+", "", str(code)).upper())
+    if not m:
+        return None
+    body = m.group(2).replace("-", "").replace("O", "0").replace("I", "1").replace("L", "1")
+    sig = decode(body)
+    return (m.group(1), sig) if sig is not None and len(sig) == 64 and encode(sig) == body else None
+
+
 def expires(month):
     """The moment a month's code stops working: 7 days into the next month (UTC)."""
     y, mo = int(month[:4]), int(month[5:])
@@ -166,9 +208,30 @@ def expires(month):
     return first + datetime.timedelta(days=GRACE_DAYS)
 
 
-def check(code, public, now=None):
-    """{"ok", "month", "expires", "reason"} for one code."""
+def check(code, public, now=None, key=False):
+    """{"ok", "month", "expires", "reason"} for one code. "keep" is what to save in place of a short code."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
+    key = secret() if key is False else key
+    text = re.sub(r"[\s-]+", "", str(code)).upper()
+    if re.fullmatch(r"\d{6}", text):
+        if key and any(hmac.compare_digest(text, short_code(key, now.timestamp() + d * STEP)) for d in (-1, 0, 1)):
+            month = now.strftime("%Y-%m")
+            return {"ok": True, "month": month, "expires": expires(month), "keep": unlock_record(key, month)}
+        return {"ok": False, "reason": "That code isn't right, or it has already changed. Ask for the code showing now." if key
+                else "This copy of Argo-Link can't check short codes. Use the download you were given, or a long code that starts with ARGO-."}
+    m = re.fullmatch(r"ARGOPASS(\d{4})(\d{2})([0-9A-F]{32})", text)
+    if m:
+        month = m.group(1) + "-" + m.group(2)
+        if not key or not hmac.compare_digest("ARGOPASS" + m.group(1) + m.group(2) + m.group(3), unlock_record(key, month).replace("-", "")):
+            return {"ok": False, "reason": "Argo-Link needs an access code."}
+        if now >= expires(month):
+            return {"ok": False, "month": month, "reason": "Your access for %s has run out. Ask for a new code." % month}
+        return {"ok": True, "month": month, "expires": expires(month)}
+    forever = parse_forever(code)
+    if forever:
+        if verify(public, message("forever:" + forever[0]), forever[1]):
+            return {"ok": True, "month": "forever", "expires": None}
+        return {"ok": False, "reason": "That code isn't right. Check it against the one you were given."}
     parsed = parse(code)
     if not parsed:
         looks = re.sub(r"\s+", "", str(code)).upper().startswith("ARGO")
@@ -191,7 +254,7 @@ def is_owner(public):
     return len(der) >= 32 and public_from_seed(der[-32:]) == public
 
 
-def status(now=None, public=False, folder=None):
+def status(now=None, public=False, folder=None, key=False):
     """May this computer use Argo-Link right now? {"ok", "owner", "month", "expires", "days_left", "warn", "reason"}"""
     now = now or datetime.datetime.now(datetime.timezone.utc)
     public = public_key() if public is False else public
@@ -202,10 +265,13 @@ def status(now=None, public=False, folder=None):
     try:
         saved = (Path(folder or user_dir()) / "code").read_text().strip()
     except OSError:
-        return {"ok": False, "owner": False, "warn": False, "reason": "Argo-Link needs this month's access code."}
-    out = check(saved, public, now)
+        return {"ok": False, "owner": False, "warn": False, "reason": "Argo-Link needs an access code."}
+    out = check(saved, public, now, key)
+    out.pop("keep", None)
     out["owner"] = False
-    if out["ok"]:
+    if out["ok"] and out["expires"] is None:
+        out["warn"] = False
+    elif out["ok"]:
         left = out["expires"] - now
         out["days_left"] = left.days + (1 if left.seconds or left.microseconds else 0)
         out["warn"] = left <= datetime.timedelta(days=WARN_DAYS)
@@ -215,16 +281,16 @@ def status(now=None, public=False, folder=None):
     return out
 
 
-def save(code, public=False, now=None, folder=None):
+def save(code, public=False, now=None, folder=None, key=False):
     """Checks a code and, if it works, remembers it for this user. Returns check()'s answer."""
     public = public_key() if public is False else public
     if public is None:
         return {"ok": True}
-    out = check(code, public, now)
+    out = check(code, public, now, key)
     if out["ok"]:
         folder = Path(folder or user_dir())
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "code").write_text(re.sub(r"\s+", "", str(code)).upper() + "\n")
+        (folder / "code").write_text(out.pop("keep", None) or re.sub(r"\s+", "", str(code)).upper() + "\n")
     return out
 
 
@@ -232,7 +298,8 @@ def main(argv):
     mode = argv[0] if argv else "--check"
     if mode == "--save":
         out = save(argv[1] if len(argv) > 1 else "")
-        print("Code accepted, good through %s." % out["expires"].date() if out["ok"] and "expires" in out else out.get("reason", "OK"))
+        good = "Code accepted. It doesn't run out." if out.get("expires") is None else "Code accepted, good through %s." % out["expires"].date()
+        print(good if out["ok"] and "expires" in out else out.get("reason", "OK"))
         return 0 if out["ok"] else 1
     st = status()
     if mode == "--status":

@@ -7,6 +7,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as access from "./access_code.mjs";
 import { installAddons } from "./addons.ts";
+import { ExtraError, Extras } from "./extras.ts";
 import { findClaude, Terminal } from "./term.ts";
 import { Vault, VaultError } from "./vault.ts";
 import { Watcher, type Change } from "./watch.ts";
@@ -57,6 +58,7 @@ export async function createApp(vaultDir: string, gate: Gate | null = null): Pro
 	const watcher = new Watcher(vault);
 	await watcher.start();
 	const term = new Terminal(vault.root);
+	const extras = new Extras(vault, ADDONS);
 
 	const server = http.createServer(async (req, res) => {
 		const json = (status: number, data: unknown) => {
@@ -75,7 +77,7 @@ export async function createApp(vaultDir: string, gate: Gate | null = null): Pro
 				const out = gate ? gate.save(String(JSON.parse((await body(req)).toString()).code ?? "")) : { ok: true };
 				return out.ok ? json(200, gate ? gate.status() : { ok: true }) : json(400, { error: out.reason });
 			}
-			if (gate && url.pathname.startsWith("/api/") && !gate.status().ok) return json(403, { error: "Argo-Link needs this month's access code.", locked: true });
+			if (gate && url.pathname.startsWith("/api/") && !gate.status().ok) return json(403, { error: "Argo-Link needs an access code.", locked: true });
 			if (route === "GET /api/info") return json(200, { name: path.basename(vault.root), root: vault.root });
 			if (route === "GET /api/tree") return json(200, await vault.list());
 			if (route === "GET /api/notes") return json(200, await vault.notes());
@@ -111,12 +113,22 @@ export async function createApp(vaultDir: string, gate: Gate | null = null): Pro
 			if (route === "GET /api/plugin") {
 				// An add-on already installed in the vault, wrapped so the page can load it as one of its own scripts.
 				const id = url.searchParams.get("id") ?? "";
-				if (!ADDONS.includes(id)) return json(404, { error: "Not an Argo-Link add-on" });
+				if (!ADDONS.includes(id) && !(await extras.approved(id))) return json(404, { error: "Not an Argo-Link add-on" });
 				const code = (await vault.read(`.obsidian/plugins/${id}/main.js`)).data.toString();
 				res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
 				return void res.end(`export default function (module, exports, require) {\n${code}\n}\n`);
 			}
 			if (route === "POST /api/addons/install") return json(200, await installAddons(vault));
+			// Other add-ons the student installed themselves (see extras.ts): list them, record a yes, run a program one named.
+			if (route === "GET /api/extras") return json(200, await extras.list());
+			if (route === "POST /api/extras/approve") {
+				const q = JSON.parse((await body(req)).toString());
+				return (await extras.approve(String(q.id), String(q.hash))) ? json(200, {}) : json(409, { error: "That add-on changed. Reload and look again." });
+			}
+			if (route === "POST /api/extras/run") {
+				const q = JSON.parse((await body(req)).toString());
+				return json(200, await extras.run(String(q.id), q));
+			}
 			if (route === "POST /api/fetch") {
 				// Add-ons read public web data (prices, job boards) through here, because a page can't ask other sites directly.
 				const q = JSON.parse((await body(req)).toString()) as { url: string; method?: string; headers?: Record<string, string>; body?: string; binary?: boolean };
@@ -170,7 +182,7 @@ export async function createApp(vaultDir: string, gate: Gate | null = null): Pro
 			}
 			json(404, { error: "Not found" });
 		} catch (e) {
-			if (e instanceof VaultError) return json(e.status, { error: e.message });
+			if (e instanceof VaultError || e instanceof ExtraError) return json(e.status, { error: e.message });
 			if (e instanceof SyntaxError) return json(400, { error: "Bad request" });
 			console.error(e);
 			json(500, { error: "Something went wrong on the server" });

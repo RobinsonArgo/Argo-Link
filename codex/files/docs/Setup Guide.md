@@ -9,13 +9,13 @@ Every step, with a check after each one. If a check doesn't match, use the table
 - **Where should your vault go?** Press Return/Enter for `Argo-Link` in your home folder. On a Mac, choose iCloud only if you want the vault on your iPhone too (see [Obsidian without Sync](Obsidian%20without%20Sync.md)).
 - **Node.js?** Press Return/Enter for yes. It's free and lets Codex use its own browser (Playwright).
 - **Where do you want to use Argo-Link?** Press Return/Enter for Terminal (it starts setup by itself), or choose 2 for the Codex app. Run the installer again to switch.
-- **7am job?** Press Return/Enter for yes. (Mac: a launchd job. Windows: a Task Scheduler task called ArgoLinkTodo.)
+- **7am job?** Press Return/Enter for yes. (Mac: a launchd job. Windows: a Task Scheduler task called ArgoLinkTodo.) Two more jobs come with it and stay off until you turn them on during setup: research on your goals at 9:30pm, and a tidy of your tabs and email at 12:30pm and 6pm.
 - **Start setup now?** Press Return/Enter for yes. Obsidian opens on your new vault, and a window opens with Argo-Link already running $setup (close Obsidian before installing so this works).
 - **Check:** it ends with "All set", an Argo-Link icon appears on your Desktop, and Obsidian and Argo-Link open.
 
 ## 2. Open the vault in Obsidian (1 min)
 The installer opens it for you. If it didn't (Obsidian was already open): Obsidian → **Open folder as vault** → choose the Argo-Link vault folder. When it asks whether you trust the author, choose **Trust author and enable plugins** (the plugins came from Obsidian's own plugin list).
-- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 10 plugins, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
+- **Check:** Home opens by itself, the left sidebar shows Home, To Do, Grades and How to Use, Settings → Community plugins lists 16 plugins, all switched on, and the dark Rho Zero theme is on. The ribbon (the strip of icons down the far left edge) has Graph view, Rho Network (a galaxy of your notes) and Nebula (a 3D constellation). If those icons or the theme are missing, Obsidian is in Restricted mode: Settings → Community plugins → **Turn on community plugins**.
 
 ## 3. Open Codex and trust the vault (2 min)
 The installer opened Argo-Link for you (later, double-click **Argo-Link** on your Desktop). The first time:
