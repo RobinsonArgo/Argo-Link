@@ -93,7 +93,7 @@ check("Codex skips system text", "Explain recursion" in cx and "environment_cont
 gpt = notes["ChatGPT"].read_text(encoding="utf-8")
 check("ChatGPT follows the branch you ended on", "The rate of change." in gpt and "edited-away" not in gpt and "# Calc help" in gpt)
 check("Claude.ai export", "Try the trade routes." in notes["Claude"].read_text(encoding="utf-8"))
-docs = sorted(str(p.relative_to(VAULT / "raw/Documents")) for p in (VAULT / "raw/Documents").rglob("*") if p.is_file())
+docs = sorted(p.relative_to(VAULT / "raw/Documents").as_posix() for p in (VAULT / "raw/Documents").rglob("*") if p.is_file())
 check("documents copied, clutter skipped", docs == ["Desktop/resume.docx", "Documents/School/syllabus.pdf", "Documents/notes.md"], docs)
 check("second run adds nothing", "0 new chats (0 updated) and 0 documents" in run(), "")
 (HOME / "Documents/new essay.pdf").write_bytes(b"%PDF new")
