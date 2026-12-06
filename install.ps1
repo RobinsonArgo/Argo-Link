@@ -5,7 +5,7 @@
 #
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n),
 # SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n), SV_WHERE (1 terminal, 2 the app). SV_NO_TASK=1 skips registering
-# the 7am task. SV_HOME replaces your user folder (for testing).
+# the 7am task. SV_HOME replaces your user folder (for testing). SV_CODE is the access code.
 $ErrorActionPreference = "Stop"
 $Kit = $PSScriptRoot
 $UserHome = if ($env:SV_HOME) { $env:SV_HOME } else { $env:USERPROFILE }
@@ -26,6 +26,32 @@ function Yes([string]$Answer) { return $Answer -match '^[yY]' }
 function Write-Utf8([string]$Path, [string]$Text) { [IO.File]::WriteAllText($Path, $Text) }  # UTF-8, no BOM
 
 Write-Host "`nArgo-Link $Version`n" -ForegroundColor Cyan
+
+# 0. This month's access code, before anything else is installed. It is checked on this computer, with Node if
+#    it is here already, else with Python through uv (the small tool that brings Python, installed first if missing).
+if ($env:SV_HOME) { $env:APPDATA = Join-Path $UserHome "AppData\Roaming" }  # testing: keep the code in the sandbox
+function Access([string[]]$A, [switch]$Quiet) {  # true when the checker says yes; shows what it printed unless -Quiet
+  if ((Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path "$Kit\web\server\access_code.mjs")) { $said = & node "$Kit\web\server\access_code.mjs" @A }
+  else {
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+      Write-Host "Installing uv, a small free tool that brings its own Python, to check your access code..."
+      Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
+    }
+    $said = & uv run --no-project --python 3.12 python "$Kit\access\access_code.py" @A
+  }
+  $ok = $LASTEXITCODE -eq 0
+  if (-not $Quiet) { $said | Out-Host }
+  return $ok
+}
+if (-not (Access @("--check") -Quiet)) {
+  Write-Host "Argo-Link needs this month's access code." -ForegroundColor Cyan
+  Write-Host "Paste the code you were given (it starts with ARGO-) and press Enter."
+  for ($try = 1; ; $try++) {
+    if (Access @("--save", (Ask "Access code:" "" "SV_CODE"))) { break }
+    if ($try -ge 3 -or $env:SV_CODE) { Write-Host "Nothing was installed. Ask for this month's code, then run this again."; exit 1 }
+  }
+}
+[void](Access @("--check"))  # says so when the code runs out within a week
 
 # 1. Claude Code
 $Claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
@@ -138,7 +164,7 @@ if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Pa
       Write-Host "    Couldn't download the $id plugin. Add it later: Obsidian > Settings > Community plugins > Browse."
     }
   }
-  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy)"
+  Write-Host "OK  Obsidian plugins: $got downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy, Bright Classes, Bright Career, Bright Markets)"
 }
 # 5c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
 if ((Yes $(if ($env:SV_PLUGINS) { $env:SV_PLUGINS } else { "y" })) -and (Test-Path "$Kit\obsidian-themes.txt")) {
@@ -173,9 +199,15 @@ if (Yes (Ask "`nEvery morning at 7, a background job can roll your To Do list fo
   } else { Write-Host "OK  7am job skipped (test mode)" }
 }
 
-# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages). Optional.
+# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages) and for Argo-Link Web. Optional.
+$Web = $false
+if (Test-Path "$Kit\web") {
+  Write-Host "`nArgo-Link Web shows your notes, your Bright add-ons and Claude Code together in one browser window."
+  Write-Host "  It runs only on this computer, on the same vault folder, so Obsidian keeps working next to it."
+  $Web = Yes (Ask "Add Argo-Link Web? [Y/n]" "y" "SV_WEB")
+}
 if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
-  Write-Host "`nPlaywright (lets Claude open web pages in its own browser) needs Node.js, a free tool."
+  Write-Host "`nPlaywright (lets Claude open web pages in its own browser) and Argo-Link Web need Node.js, a free tool."
   if (Yes (Ask "Install Node.js just for you (no admin needed)? [Y/n]" "y" "SV_NODE")) {
     try {
       $nv = ((Invoke-RestMethod https://nodejs.org/dist/index.json) | Where-Object { $_.lts } | Select-Object -First 1).version
@@ -195,7 +227,27 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
       if ($userPath -notlike "*$NodeDir*") { [Environment]::SetEnvironmentVariable("Path", "$NodeDir;$userPath", "User") }
       Write-Host "OK  Node.js $nv"
     } catch {
-      Write-Host "Couldn't install Node.js ($($_.Exception.Message)). Playwright stays off until you install it from https://nodejs.org (LTS)."
+      Write-Host "Couldn't install Node.js ($($_.Exception.Message)). Playwright and Argo-Link Web stay off until you install it from https://nodejs.org (LTS)."
+    }
+  }
+}
+
+# 6b2. Argo-Link Web: the app goes in your user folder (not the vault), with a Desktop shortcut that starts it.
+# SV_NO_NPM=1 copies it without downloading its one helper package (for testing).
+$WebDir = Join-Path $UserHome ".local\share\argo-link-web"
+if ($Web) {
+  if (-not $env:SV_NO_NPM -and -not (Get-Command npm -ErrorAction SilentlyContinue)) { Write-Host "Argo-Link Web needs Node.js. Install it from https://nodejs.org (LTS), then run this installer again."; $Web = $false }
+  else {
+    New-Item -ItemType Directory -Force $WebDir | Out-Null
+    robocopy "$Kit\web" $WebDir /MIR /XD node_modules tests /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { Write-Host "Couldn't copy Argo-Link Web."; $Web = $false }
+    elseif (-not $env:SV_NO_NPM) {
+      Push-Location $WebDir
+      try {
+        if ((Test-Path "public\build\main.js") -and (Test-Path "server\main.mjs")) { cmd /c "npm install --omit=dev --no-audit --no-fund >nul 2>&1" }
+        else { Write-Host "  Building Argo-Link Web (about a minute)..."; cmd /c "npm install --no-audit --no-fund >nul 2>&1 && node build.mjs >nul 2>&1" }  # a copy straight from GitHub isn't built yet
+        if ($LASTEXITCODE -ne 0) { Write-Host "Couldn't set up Argo-Link Web (are you online?). Run this installer again later."; $Web = $false }
+      } finally { Pop-Location }
     }
   }
 }
@@ -226,6 +278,11 @@ $Info = @{ kit_version = $Version; installed = (Get-Date -Format "yyyy-MM-dd"); 
 Write-Utf8 "$Vault\.claude\scripts\install.json" $Info
 $Desktop = if ($env:SV_HOME) { Join-Path $UserHome "Desktop" } else { [Environment]::GetFolderPath("Desktop") }
 New-Item -ItemType Directory -Force $Desktop | Out-Null
+# The code checker goes in your user folder, where the Desktop launchers and Argo-Link Web use it.
+$AccessDir = Join-Path $env:APPDATA "Argo-Link\access"
+New-Item -ItemType Directory -Force $AccessDir | Out-Null
+Copy-Item "$Kit\access\access_code.py" $AccessDir -Force
+if (Test-Path "$Kit\access\public-key.pem") { Copy-Item "$Kit\access\public-key.pem" $AccessDir -Force }
 Write-Host "`nWhere do you want to use Argo-Link?" -ForegroundColor Cyan
 Write-Host "  1. A terminal window (recommended: it starts setup by itself)"
 Write-Host "  2. The Claude app (Claude Code in the desktop app, from claude.com/download)"
@@ -233,9 +290,14 @@ $Where = if ((Ask "Choose 1 or 2 [1]:" "1" "SV_WHERE") -eq "2") { "app" } else {
 $Launcher = Join-Path $Desktop "Argo-Link.cmd"
 # Until setup is done (About Me.md still has {{placeholders}}), it starts /setup by itself.
 Write-Utf8 $Launcher ("@echo off`r`nrem Opens Claude Code in your Argo-Link vault. Until setup is done, it starts setup by itself.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ncd /d `"$Vault`"`r`n" +
+  "rem This month's access code: asks for it when it is missing or has run out.`r`nuv run --no-project --python 3.12 python `"$AccessDir\access_code.py`" --ask`r`nif errorlevel 1 (echo Ask for this month's code, then open Argo-Link again. & pause & exit /b 1)`r`n" +
   "if `"$Where`"==`"app`" (`"$Claude`" --desktop & exit /b)`r`n" +
   "findstr /c:`"{{`" `"About Me.md`" >nul 2>&1`r`nif errorlevel 1 (`"$Claude`") else (`"$Claude`" `"/setup`")`r`n")
 Write-Host "OK  Desktop launcher: Argo-Link (right-click it > Pin to Start or Show more options > Pin to taskbar)"
+if ($Web) {
+  Write-Utf8 (Join-Path $Desktop "Argo-Link Web.cmd") ("@echo off`r`nrem Starts Argo-Link Web on your vault and opens it in your browser. It runs only on this computer.`r`nrem Leave this window open while you use it; close it to stop. Run the installer again to update it.`r`nset `"PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\node;%PATH%`"`r`ntitle Argo-Link Web`r`nnode `"$WebDir\server\main.mjs`" `"$Vault`" --open`r`nif errorlevel 1 pause`r`n")
+  Write-Host "OK  Desktop launcher: Argo-Link Web (your notes, add-ons and Claude Code in one browser window)"
+}
 
 Write-Host "`nAll set." -ForegroundColor Cyan
 Write-Host "  Help: docs\Setup Guide.md in this kit, and How to Use in your vault."

@@ -66,4 +66,4 @@ From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills)
 Every skill follows each class's AI policy from your syllabus (the table in `CLAUDE.md`). Where a class bans AI, Claude only tells you where things are.
 
 ## Related
-[[Home]] · [[How to Use]] · [[Find Your Way]]
+[[Home]] · [[How to Use]] · [[Find Your Way]] · [[Tools]]

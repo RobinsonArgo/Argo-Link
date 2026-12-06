@@ -9,6 +9,7 @@ This is the Codex version of Argo-Link: the same vault, skills and daily routine
 - A ChatGPT plan that includes Codex (Plus, Pro, Business, Edu or Enterprise).
 - About 20 minutes and your syllabi (PDFs are fine).
 - Obsidian (free). Obsidian Sync is **not** needed.
+- This month's access code, from the person who shared Argo-Link with you (see **Access code** below).
 
 ## Install on a Mac
 1. Unzip it if it's a zip, then double-click **Install Argo-Link.command**. If macOS says Apple could not verify it: click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from this folder into the window, and press Return.
@@ -46,6 +47,14 @@ Step-by-step help, with fixes for common problems: [docs/Setup Guide.md](docs/Se
 | AI comparisons (optional) | After you hand work in, the AI's attempt next to your real grade |
 
 The vault's settings live inside it (`.codex/` and `.agents/`), so Codex works as before in your other folders. The installer adds only Obsidian's skills plugin to Codex itself, and Codex remembers that you trusted the vault. To remove Argo-Link, delete the vault folder and the Desktop launcher, plus the 7am job: on a Mac `~/Library/LaunchAgents/com.argolink.todo.plist`, on Windows the **ArgoLinkTodo** task in Task Scheduler.
+
+## Access code
+Argo-Link asks for an access code that changes every month. You get it from the person who shared Argo-Link with you.
+- **When it asks:** the installer asks before it installs anything, and the Argo-Link launcher asks when the code is missing or has run out.
+- **How long it lasts:** a code works for its month and 7 days into the next. In the last week Argo-Link says "Ask for next month's code"; paste the new one in when you have it.
+- **Where it's kept:** in your user folder (`~/.argo-link/code` on a Mac, `%APPDATA%\Argo-Link\code` on Windows), never in your vault.
+- **How it's checked:** on your computer, offline. A code is a digital signature over the month (Ed25519). The kit holds only the public key (`access/public-key.pem`), which can check a code but can't make one. Nothing is sent anywhere and there is no account.
+- **What it is and isn't:** it stops casual sharing. It is not strong protection: this code is public, so someone who can program could remove the check from their own copy.
 
 ## Something not working?
 Check the table at the end of the [Setup Guide](docs/Setup%20Guide.md#if-something-goes-wrong). Still stuck: [report a problem](https://github.com/RobinsonArgo/Argo-Link/issues/new?template=bug_report.yml) and say you use the Codex version (never paste passwords or keys).

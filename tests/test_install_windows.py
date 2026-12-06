@@ -11,7 +11,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import testkit
+# A copy locked with a throwaway key: the real kit's codes can only be made on one computer.
+KIT = testkit.locked_copy()
 SB = Path(tempfile.mkdtemp(prefix="svk-win-"))
 V = SB / "Argo-Link"
 # A stand-in for Claude Code, so the installer never downloads the real one.
@@ -19,7 +22,7 @@ fake_bin = SB / "fakebin"
 fake_bin.mkdir()
 (fake_bin / "claude.cmd").write_text("@echo off\r\n")
 env = dict(os.environ, SV_HOME=str(SB), SV_VAULT=str(V), SV_DAILY="y", SV_NO_TASK="1",
-           SV_INSTALL_CLAUDE="n", SV_INSTALL_OBSIDIAN="n", SV_NODE="n", SV_PLUGINS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1",
+           SV_INSTALL_CLAUDE="n", SV_INSTALL_OBSIDIAN="n", SV_NODE="n", SV_WEB="y", SV_NO_NPM="1", SV_PLUGINS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code(),
            PATH=str(fake_bin) + os.pathsep + os.environ["PATH"])
 ok = True
 
@@ -42,7 +45,15 @@ for ps1 in [KIT / "install.ps1", KIT / "bootstrap.ps1", KIT / "vault/.claude/scr
     pr = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
     check(f"{ps1.name} parses", pr.returncode == 0, pr.stdout[-300:] + pr.stderr[-300:])
 
+env_no_code = {k: v for k, v in env.items() if k != "SV_CODE"}
+for name, e in (("no code", env_no_code), ("a code signed by a different key", dict(env, SV_CODE=testkit.code(seed=os.urandom(32))))):
+    nr = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(KIT / "install.ps1")],
+                        env=e, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    check(f"installer stops with {name}", nr.returncode != 0 and not V.exists() and not (SB / "Desktop").exists(), nr.stdout[-400:] + nr.stderr[-400:])
 r = install()
+check("the access code is kept in the user folder, and the launcher checks it",
+      (SB / "AppData/Roaming/Argo-Link/code").exists() and (SB / "AppData/Roaming/Argo-Link/access/public-key.pem").exists()
+      and "access_code.py\" --ask" in (SB / "Desktop/Argo-Link.cmd").read_text(encoding="utf-8"))
 check("fresh install exits 0", r.returncode == 0, r.stdout[-600:] + r.stderr[-600:])
 check("vault notes copied", (V / "Home.md").exists() and (V / "CLAUDE.md").exists() and (V / "templates/Reading.md").exists())
 check("Obsidian settings renamed into place", (V / ".obsidian/app.json").exists() and not (V / "obsidian-config").exists())
@@ -57,6 +68,9 @@ info = json.loads(info_path.read_text(encoding="utf-8-sig")) if info_path.exists
 check("install.json records Windows and the 7am job", info.get("platform") == "windows" and info.get("daily_job") is True, str(info))
 launcher = SB / "Desktop/Argo-Link.cmd"
 check("Desktop launcher opens Claude in the vault", launcher.exists() and str(V) in launcher.read_text(encoding="utf-8"))
+web = SB / "Desktop/Argo-Link Web.cmd"
+check("Argo-Link Web launcher starts the app on this vault", web.exists() and "argo-link-web\\server\\main.mjs" in web.read_text(encoding="utf-8")
+      and str(V) in web.read_text(encoding="utf-8") and (SB / ".local/share/argo-link-web/server/main.ts").exists())
 
 # The vault's own hooks run on Windows through uv, as settings.json runs them.
 uv = shutil.which("uv")

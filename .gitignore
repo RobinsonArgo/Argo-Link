@@ -2,3 +2,10 @@ dist/
 .DS_Store
 vault/.claude/scripts/logs/*
 !vault/.claude/scripts/logs/.keep
+node_modules/
+web/public/build/
+web/server/main.mjs
+# The private key that makes access codes lives in ~/.argo-link/ and never belongs here.
+code-key.pem
+*private*.pem
+*.key

@@ -7,6 +7,8 @@ set -e
 KIT="${0:A:h}"
 VER="$(cat "$KIT/VERSION")"
 rm -rf "$KIT/dist"
+# Argo-Link Web ships built, so a student's computer only downloads its one helper package.
+if [[ -d "$KIT/web/node_modules" ]]; then (cd "$KIT/web" && node build.mjs >/dev/null); fi
 
 build() {  # build <Mac|Windows> <files to leave out of the vault...> -- <top-level files>
   local name="Argo-Link for $1"; shift
@@ -15,7 +17,11 @@ build() {  # build <Mac|Windows> <files to leave out of the vault...> -- <top-le
   mkdir -p "$out"
   rsync -a --exclude "logs/*" --exclude ".DS_Store" "${excludes[@]}" "$KIT/vault" "$KIT/docs" "$out/"  # tests/ and PLAN.md stay out
   mkdir -p "$out/vault/.claude/scripts/logs"
+  if [[ -d "$KIT/web" ]]; then rsync -a --exclude node_modules --exclude tests --exclude ".DS_Store" "$KIT/web" "$out/"; fi
   for f in "$@" "START HERE.txt" README.md VERSION LICENSE; do cp "$KIT/$f" "$out/"; done
+  # The access-code checker and the public key. tools/ (which makes the codes) and any private key stay out.
+  mkdir -p "$out/access" && cp "$KIT/access/access_code.py" "$out/access/"
+  [[ -f "$KIT/access/public-key.pem" ]] && cp "$KIT/access/public-key.pem" "$out/access/"
   print "Built: $out"
 }
 

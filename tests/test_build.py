@@ -21,7 +21,7 @@ def check(name, cond):
 
 with tempfile.TemporaryDirectory() as tmp:
     k = Path(tmp) / "kit"
-    shutil.copytree(KIT, k, ignore=shutil.ignore_patterns("dist", ".git", "logs"))
+    shutil.copytree(KIT, k, ignore=shutil.ignore_patterns("dist", ".git", "logs", "node_modules"))
     subprocess.run(["zsh", str(k / "build.sh")], check=True, capture_output=True)
     ver = (k / "VERSION").read_text().strip()
     mac, win = k / "dist/Argo-Link for Mac", k / "dist/Argo-Link for Windows"
@@ -40,6 +40,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("Mac MCP config runs npx directly", '"npx"' in (mac / "vault/.mcp.json").read_text() and not (mac / "vault/.mcp.windows.json").exists())
     check("both ship the plugin list and Homepage settings", all((d / "obsidian-plugins.txt").exists()
           and (d / "vault/obsidian-config/plugins/homepage/data.json").exists() for d in (mac, win)))
+    built = (KIT / "web/public/build/main.js").exists()  # a computer that never built it ships the source; the installer builds it then
+    check("both ship Argo-Link Web, without its tests or packages", all((d / "web/server/main.ts").exists() and (d / "web/public/index.html").exists()
+          and (not built or ((d / "web/server/main.mjs").exists() and (d / "web/public/build/main.js").exists()))
+          and not (d / "web/tests").exists() and not (d / "web/node_modules").exists() for d in (mac, win)))
+    check("both ship the access-code checker, and nothing that makes codes",
+          all((d / "access/access_code.py").exists() and (d / "web/server/access_code.mjs").exists() and not (d / "tools").exists()
+              and (d / "access/public-key.pem").exists() == (KIT / "access/public-key.pem").exists() for d in (mac, win)))
+    keys = [str(f) for d in (mac, win) for f in d.rglob("*") if f.is_file() and f.suffix != ".zip"
+            and (f.name == "code-key.pem" or b"\n-----BEGIN PRIVATE KEY" in b"\n" + f.read_bytes())]
+    check("no private key in either download" + "".join("  " + x for x in keys), not keys)
     check("no tests or PLAN.md shipped", not any((d / n).exists() for d in (mac, win) for n in ("tests", "PLAN.md", "build.sh")))
 
 print("ALL PASS" if ok else "SOME FAILED")

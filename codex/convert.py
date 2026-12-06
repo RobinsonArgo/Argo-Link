@@ -20,7 +20,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 FILES = KIT / "codex" / "files"
 TEXT = {".md", ".py", ".sh", ".ps1", ".json", ".txt", ".js", ".cmd", ".command", ".yml", ".toml", ""}
-LEAVE_OUT = {".git", "dist", "codex", "tests", "PLAN.md", ".DS_Store", "node_modules", ".github"}
+LEAVE_OUT = {".git", "dist", "codex", "tests", "PLAN.md", ".DS_Store", "node_modules", ".github", "web", "tools"}  # web: its panel runs Claude Code
 
 # Kit files replaced by codex/files or not needed with Codex.
 DROP = [
@@ -188,6 +188,7 @@ RULES = [
     # Student notes
     ("vault/How to Use.md", "Connect your tools if `/setup` asks: Gmail, Calendar and Drive at claude.ai, and Claude in Chrome for Canvas (type `/chrome` and turn it on by default).",
      "Connect your tools if `/setup` asks: Gmail, Calendar and Drive through ChatGPT's apps (type `/apps`), and sign in to Canvas once in Codex's browser. The first time, also trust the folder and its hooks (`/hooks`)."),
+    ("vault/How to Use.md", re.compile(r"## Argo-Link Web\n.*?\n\n", re.S), ""),  # the web app's panel runs Claude Code, so this edition leaves it out
     ("vault/How to Use.md", "Type `/usage` in Claude Code to see your plan's live limits.", "Type `/status` in Codex to see your plan's live limits."),
     ("vault/How to Use.md", "- Can't reach Canvas: make sure Chrome is open and the Claude extension is signed in, then type `/chrome`.",
      "- Can't reach Canvas: ask Codex to open Canvas in its browser, then sign in in that window."),
@@ -205,6 +206,15 @@ RULES = [
     ("install.sh", "(Claude: Settings → Privacy → Export data; ChatGPT:", "(ChatGPT:"),
     ("install.ps1", "your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents", "your past Codex chats and other AI chats on this computer, ChatGPT exports, and documents"),
     ("install.ps1", "(Claude: Settings, Privacy, Export data; ChatGPT:", "(ChatGPT:"),
+    ("vault/Tools.md", "| **Claude Code** | Anthropic's assistant that works inside your vault folder: it reads and writes your notes and runs the skills. Open it with **Argo-Link** on your Desktop | A paid Claude plan (Pro or Max) | Yes |",
+     "| **Codex** | OpenAI's assistant that works inside your vault folder: it reads and writes your notes and runs the skills. Open it with **Argo-Link** on your Desktop | A ChatGPT plan that includes Codex | Yes |"),
+    ("vault/Tools.md", re.compile(r"\| \*\*Argo-Link Web\*\* \(Desktop, if you added it\).*?\n"), ""),
+    ("vault/Tools.md", "| **The Claude app** | Claude Code in Anthropic's desktop app, if you chose it when installing |", "| **The Codex app** | Codex in OpenAI's desktop app, if you chose it when installing |"),
+    ("vault/Tools.md", re.compile(r"\| \*\*Claude in Chrome\*\* \|.*?\n"), ""),
+    ("vault/Tools.md", "| Connect them at claude.ai (Settings → Connectors) |", "| Turn them on with `/apps` in Codex |"),
+    ("vault/Tools.md", "| **Playwright** | Public web pages in Claude's own browser, for research with no login | Already set up; needs Node.js, which the installer offers |",
+     "| **Playwright** | Codex's own browser: public web pages, and Canvas and school sites once you sign in there yourself | Already set up; needs Node.js, which the installer offers |"),
+    ("vault/Tools.md", "## Bright add-ons (in Obsidian and Argo-Link Web)", "## Bright add-ons (in Obsidian)"),
     ("vault/Skills and Commands.md", "Copies new Claude Code, Codex, Claude.ai and ChatGPT chats", "Copies new Codex chats, other AI chats on this computer and ChatGPT exports"),
     ("vault/CLAUDE.md", "(Claude Code, Codex, Claude.ai, ChatGPT)", "(Codex, other coding assistants, ChatGPT)"),
     ("vault/CLAUDE.md", "new Claude Code and Codex chats and any Claude.ai or ChatGPT export zip", "new Codex and other coding-assistant chats and any ChatGPT export zip"),

@@ -11,14 +11,17 @@ import shutil
 import subprocess
 from pathlib import Path
 
-KIT = Path(os.environ.get("KIT_DIR") or Path(__file__).resolve().parents[1])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import testkit
+# A copy locked with a throwaway key: the real kit's codes can only be made on one computer.
+KIT = testkit.locked_copy(Path(os.environ.get("KIT_DIR") or Path(__file__).resolve().parents[1]))
 import tempfile
 SB = Path(tempfile.mkdtemp(prefix="svk-install-"))
 shutil.rmtree(SB, ignore_errors=True)
 SB.mkdir()
 V = SB / "Argo-Link"
 env = dict(os.environ, STUDY_VAULT_HOME=str(SB), SV_VAULT=str(V), SV_VAULT_CHOICE="1",
-           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1")
+           SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1", SV_PLUGINS="n", SV_NODE="n", SV_WEB="y", SV_NO_NPM="1", SV_INSTALL_OBSIDIAN="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code())
 # A stand-in for Claude Code, so a machine without it (like CI) never downloads the real one.
 (SB / ".local/bin").mkdir(parents=True)
 (SB / ".local/bin/claude").write_text("#!/bin/sh\n")
@@ -47,6 +50,11 @@ check("7am job points at this vault", plist["ProgramArguments"][1] == str(V / ".
       and plist["StartCalendarInterval"] == {"Hour": 7, "Minute": 0})
 launcher = (SB / "Desktop/Argo-Link.command").read_text()
 check("Desktop launcher opens Claude in the vault", f'cd "{V}"' in launcher and os.access(SB / "Desktop/Argo-Link.command", os.X_OK))
+web = SB / "Desktop/Argo-Link Web.command"
+check("Argo-Link Web launcher starts the app on this vault and opens the browser", web.exists() and os.access(web, os.X_OK)
+      and f'"{SB}/.local/share/argo-link-web/server/main.mjs" "{V}" --open' in web.read_text())
+check("Argo-Link Web copied outside the vault, without tests", (SB / ".local/share/argo-link-web/server/main.ts").exists()
+      and not (SB / ".local/share/argo-link-web/tests").exists() and not (V / "web").exists())
 check("launcher starts /setup until setup is done", 'grep -q \'{{\' "About Me.md"' in launcher and '"/setup"' in launcher)
 obs = json.loads((SB / "Library/Application Support/obsidian/obsidian.json").read_text())
 check("vault added to Obsidian's list, marked open", [v["open"] for v in obs["vaults"].values() if v["path"] == str(V)] == [True])
@@ -61,7 +69,9 @@ check("installer shows what it would bring in first", "Found on this computer:" 
 (V / ".obsidian/app.json").write_text('{"mine": true}')
 (V / ".claude/scripts/open-prompt.md").write_text("OLD")
 (V / ".obsidian/appearance.json").unlink()  # like a vault installed before the kit set the ribbon
-r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=dict(env, SV_WHERE="2"), capture_output=True, text=True)
+web.unlink()
+r = subprocess.run(["/bin/zsh", str(KIT / "install.sh")], env=dict(env, SV_WHERE="2", SV_WEB="n"), capture_output=True, text=True)
+check("saying no to Argo-Link Web adds no launcher", not web.exists())
 check("choosing the app makes the launcher open the Claude app", '[[ "app" == app ]] && exec' in (SB / "Desktop/Argo-Link.command").read_text())
 check("second run exits 0 in update mode", r.returncode == 0 and "Updating the kit's files" in r.stdout, r.stdout[-300:])
 check("notes untouched on update", (V / "To Do.md").read_text() == "MY OWN TODO\n")

@@ -3,6 +3,7 @@
 Every step, with a check after each one. If a check doesn't match, use the table at the end.
 
 ## 1. Run the installer (5 min)
+- **Have this month's access code ready.** The installer asks for it first and installs nothing without it. It starts with `ARGO-` and is long, so copy and paste it. A code works for its month and 7 days more; when Argo-Link says "Ask for next month's code", ask the person who shared it with you.
 - **Mac:** unzip the kit if it came as a zip, then double-click **Install Argo-Link.command** in the kit folder. If macOS says Apple could not verify it (this happens when the kit came as a download, not from a flash drive): click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to "Install Argo-Link.command", and enter your Mac password. Or skip that: open Terminal, type `zsh ` (with a space), drag **install.sh** from the kit folder into the window, and press Return.
 - **Windows:** if the kit came as a zip, right-click it → **Extract All** first. Then double-click **Install Argo-Link.cmd**. If Windows says "Windows protected your PC": More info → Run anyway. It also installs **uv** (brings its own Python; Windows doesn't include one).
 - It finds or installs **Claude Code** (Anthropic's official installer) and **Obsidian** (the official release from Obsidian's GitHub, about 230 MB on a Mac, 340 MB on Windows). If the Obsidian download fails, it opens obsidian.md/download instead.

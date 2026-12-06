@@ -6,8 +6,9 @@
 # Answers can be preset for testing: SV_VAULT (path), SV_DAILY (y/n), SV_UV (y/n),
 # SV_INSTALL_CLAUDE (y/n), SV_INSTALL_OBSIDIAN (y/n), SV_NODE (y/n), SV_PLUGINS (y/n).
 # SV_APPS replaces /Applications. SV_WHERE (1 Terminal, 2 the app). SV_START (y/n) opens Obsidian and setup at the end; SV_NO_OPEN=1 does everything but open them.
+# SV_WEB (y/n) adds Argo-Link Web; SV_NO_NPM=1 copies it without downloading its one helper package.
 # SV_NO_LAUNCHD=1 writes the 7am job but doesn't load it. SV_IMPORT (y/n) brings in past chats and documents.
-# STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox).
+# STUDY_VAULT_HOME replaces $HOME (for testing in a sandbox). SV_CODE is the access code.
 set -u
 KIT="${0:A:h}"
 H="${STUDY_VAULT_HOME:-$HOME}"
@@ -24,6 +25,19 @@ yes() { [[ "$1" == [yY]* ]]; }
 
 bold "\nArgo-Link $VERSION\n"
 [[ "$(uname)" == Darwin ]] || { print "This installer is for Mac only for now."; exit 1; }
+
+# 0. This month's access code, before anything is installed. It is checked on this computer (access/access_code.py).
+access() { HOME="$H" python3 "$KIT/access/access_code.py" "$@"; }
+if ! access --check >/dev/null; then
+  bold "Argo-Link needs this month's access code."
+  print "Paste the code you were given (it starts with ARGO-) and press Return."
+  for try in 1 2 3; do
+    ask "Access code:" "" SV_CODE
+    access --save "$REPLY" && break
+    [[ $try == 3 || -n "${SV_CODE:-}" ]] && { print "Nothing was installed. Ask for this month's code, then run this again."; exit 1; }
+  done
+fi
+access --check  # says so when the code runs out within a week
 
 # 1. Claude Code
 CLAUDE_BIN="$(command -v claude 2>/dev/null || true)"
@@ -133,7 +147,7 @@ if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-plugins.txt" ]]; then
       print "  Couldn't download the $id plugin. Add it later: Obsidian → Settings → Community plugins → Browse."
     fi
   done < "$KIT/obsidian-plugins.txt"
-  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy)"
+  print "✓ Obsidian plugins: $GOT downloaded (Homepage, Spaced Repetition, Omnisearch, Calendar, LaTeX Suite, Advanced Tables, Excalidraw, Rho Network, Nebula, Bright Anatomy, Bright Classes, Bright Career, Bright Markets)"
 fi
 # 4c. Obsidian themes (obsidian-themes.txt), downloaded the way Obsidian does: manifest.json and theme.css from the repo.
 if yes "${SV_PLUGINS:-y}" && [[ -f "$KIT/obsidian-themes.txt" ]]; then
@@ -191,9 +205,16 @@ if ! command -v uv >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/uv" ]]; then
   yes "$REPLY" && { curl -LsSf https://astral.sh/uv/install.sh | sh && print "✓ uv installed"; }
 fi
 
-# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages). Optional.
+# 6b. Node.js, for the Playwright MCP server (Claude's own browser for public pages) and for Argo-Link Web. Optional.
+WEB=false
+if [[ -d "$KIT/web" ]]; then
+  bold "\nArgo-Link Web shows your notes, your Bright add-ons and Claude Code together in one browser window."
+  print "  It runs only on this computer, on the same vault folder, so Obsidian keeps working next to it."
+  ask "Add Argo-Link Web? [Y/n]" "y" SV_WEB
+  yes "$REPLY" && WEB=true
+fi
 if ! command -v npx >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/npx" ]]; then
-  bold "\nPlaywright (lets Claude open web pages in its own browser) needs Node.js, a free tool."
+  bold "\nPlaywright (lets Claude open web pages in its own browser) and Argo-Link Web need Node.js, a free tool."
   ask "Install Node.js just for you (no admin password)? [Y/n]" "y" SV_NODE
   if yes "$REPLY"; then
     NV="$(curl -fsSL https://nodejs.org/dist/index.json | python3 -c 'import json,sys; print(next(r["version"] for r in json.load(sys.stdin) if r["lts"]))' 2>/dev/null)"
@@ -207,9 +228,28 @@ if ! command -v npx >/dev/null 2>&1 && [[ ! -x "$H/.local/bin/npx" ]]; then
       for b in node npm npx; do ln -sf "$H/.local/share/node/bin/$b" "$H/.local/bin/$b"; done
       print "✓ Node.js $NV"
     else
-      print "Couldn't install Node.js. Playwright stays off until you install it from https://nodejs.org (LTS)."
+      print "Couldn't install Node.js. Playwright and Argo-Link Web stay off until you install it from https://nodejs.org (LTS)."
     fi
     rm -rf "$TMP"
+  fi
+fi
+
+# 6b2. Argo-Link Web: the app goes in your user folder (not the vault), with a Desktop shortcut that starts it.
+WEBDIR="$H/.local/share/argo-link-web"
+if $WEB; then
+  export PATH="$H/.local/bin:$PATH"
+  if [[ -z "${SV_NO_NPM:-}" ]] && ! command -v npm >/dev/null 2>&1; then
+    print "Argo-Link Web needs Node.js. Install it from https://nodejs.org (LTS), then run this installer again."; WEB=false
+  else
+    mkdir -p "$WEBDIR"
+    rsync -a --delete --exclude node_modules --exclude tests "$KIT/web/" "$WEBDIR/"
+    if [[ -n "${SV_NO_NPM:-}" ]]; then :
+    elif [[ -f "$WEBDIR/public/build/main.js" && -f "$WEBDIR/server/main.mjs" ]]; then
+      (cd "$WEBDIR" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1) || { print "Couldn't download Argo-Link Web's helper package (are you online?). Run this installer again later."; WEB=false; }
+    else  # a copy straight from GitHub isn't built yet: build it here (about a minute)
+      print "  Building Argo-Link Web (about a minute)..."
+      (cd "$WEBDIR" && npm install --no-audit --no-fund >/dev/null 2>&1 && node build.mjs >/dev/null 2>&1) || { print "Couldn't build Argo-Link Web (are you online?). Run this installer again later."; WEB=false; }
+    fi
   fi
 fi
 
@@ -238,6 +278,10 @@ cat > "$VAULT/.claude/scripts/install.json" <<EOF
 {"kit_version": "$VERSION", "installed": "$(date +%F)", "vault": "$VAULT", "daily_job": $DAILY, "import_approved": $IMPORT}
 EOF
 mkdir -p "$H/Desktop"
+# The code checker goes in your user folder, where the Desktop launchers and Argo-Link Web use it.
+ACCESS="$H/.argo-link/access"
+mkdir -p "$ACCESS" && cp "$KIT/access/access_code.py" "$ACCESS/"
+[[ -f "$KIT/access/public-key.pem" ]] && cp "$KIT/access/public-key.pem" "$ACCESS/"
 bold "\nWhere do you want to use Argo-Link?"
 print "  1. Terminal (recommended: it starts setup by itself)"
 print "  2. The Claude app (Claude Code in the desktop app, from claude.com/download)"
@@ -249,12 +293,25 @@ cat > "$LAUNCHER" <<EOF
 # Opens Claude Code in your Argo-Link vault ($WHERE; run the installer again to switch). In Terminal, it starts setup by itself until setup is done.
 export PATH="\$HOME/.local/bin:\$PATH"  # Node.js for Playwright, if the installer added it
 cd "$VAULT" || exit 1
+# This month's access code: asks for it when it is missing or has run out.
+python3 "$ACCESS/access_code.py" --ask || { print "\nAsk for this month's code, then open Argo-Link again."; read -k1 "?Press any key to close."; exit 1; }
 [[ "$WHERE" == app ]] && exec "$CLAUDE_BIN" --desktop
 grep -q '{{' "About Me.md" 2>/dev/null && exec "$CLAUDE_BIN" "/setup"
 exec "$CLAUDE_BIN"
 EOF
 chmod +x "$LAUNCHER"
 print "✓ Desktop launcher: Argo-Link.command (drag it next to the Trash in your Dock)"
+if $WEB; then
+  cat > "$H/Desktop/Argo-Link Web.command" <<EOF
+#!/bin/zsh
+# Starts Argo-Link Web on your vault and opens it in your browser. It runs only on this computer.
+# Leave this window open while you use it; close it to stop. Run the installer again to update it.
+export PATH="\$HOME/.local/bin:\$PATH"
+exec node "$WEBDIR/server/main.mjs" "$VAULT" --open
+EOF
+  chmod +x "$H/Desktop/Argo-Link Web.command"
+  print "✓ Desktop launcher: Argo-Link Web.command (your notes, add-ons and Claude Code in one browser window)"
+fi
 
 bold "\nAll set."
 print "  Help: docs/Setup Guide.md in this kit, and How to Use in your vault."

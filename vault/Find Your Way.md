@@ -70,4 +70,4 @@ How to get around this vault in Obsidian. Everything you need daily is in the **
 You can always just ask, in Claude Code: "where are my notes on chapter 3?", "what's due Friday?", "open my biology study guide". Claude reads the vault's index first, so it can find anything.
 
 ## Related
-[[Home]] · [[How to Use]] · [[Skills and Commands]] · [[To Do]] · [[Start here]]
+[[Home]] · [[How to Use]] · [[Skills and Commands]] · [[Tools]] · [[To Do]] · [[Start here]]

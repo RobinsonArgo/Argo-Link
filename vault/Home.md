@@ -14,6 +14,7 @@ tags:
 - 📊 [[Grades]]: where each class stands and what's needed
 - 📖 [[How to Use]]: what to say to Claude
 - 🧰 [[Skills and Commands]]: every skill and command, and what each does
+- 🔧 [[Tools]]: every tool Argo-Link uses, what it's for, and which ones you need
 - 🤖 [[AI Comparisons]]: the AI's attempt at work I've handed in, vs my grade
 - 🗂️ [[Claude Sessions]]: what each Claude session did
 - 📈 [[Claude Usage]]: how much Claude I've used

@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(KIT / "tests"))
+import testkit
 SB = Path(tempfile.mkdtemp(prefix="svk-codex-"))
 OUT = SB / "kit"
 ok = True
@@ -30,6 +32,7 @@ check("skills and commands are Codex skills",
 check("hooks.json is valid", "{{SCRIPTS}}" in (OUT / "vault/.codex/hooks.json").read_text()
       and json.loads((OUT / "vault/.codex/hooks.json").read_text())["hooks"]["PreToolUse"])
 
+(OUT / "access/public-key.pem").write_text(testkit.public_pem())  # a throwaway lock, opened with testkit.code()
 if sys.platform == "darwin":
     H, V = SB / "home", SB / "home/Argo-Link"
     (H / ".local/bin").mkdir(parents=True)
@@ -37,7 +40,7 @@ if sys.platform == "darwin":
     (H / ".local/bin/codex").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k != "CODEX_HOME"}
     env.update(STUDY_VAULT_HOME=str(H), SV_VAULT=str(V), SV_VAULT_CHOICE="1", SV_DAILY="y", SV_UV="n", SV_NO_LAUNCHD="1",
-               SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_OBSIDIAN_SKILLS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1")
+               SV_PLUGINS="n", SV_NODE="n", SV_INSTALL_OBSIDIAN="n", SV_OBSIDIAN_SKILLS="n", SV_WHERE="1", SV_IMPORT="n", SV_START="y", SV_NO_OPEN="1", SV_CODE=testkit.code())
     for run in ("fresh install", "update"):
         r = subprocess.run(["/bin/zsh", str(OUT / "install.sh")], env=env, capture_output=True, text=True)
         check(f"{run} exits 0", r.returncode == 0, r.stdout[-500:] + r.stderr[-500:])
