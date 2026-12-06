@@ -7,7 +7,7 @@ description: Set up or update this Argo-Link for the student. Interviews them, r
 
 You're turning an empty Argo-Link vault into the student's own. Work through these steps in order, one at a time, and keep the student informed in short lines. Read `CLAUDE.md` first: its rules apply throughout, especially academic integrity and linking both ways.
 
-If `About Me.md` has no `{{placeholders}}` left, this is an **update**: ask what changed (a new class, a dropped class, a new syllabus) and do only the steps that affect it.
+If `About Me.md` has no `{{placeholders}}` left, this is an **update**: ask what changed (a new class, a dropped class, a new syllabus) and do only the steps that affect it. If `raw/Profile/Add-ons.json` doesn't exist yet (setup ran before this step was added), also do step 1d. After any update that changes their classes, schedule or goals, rewrite the sections it affects and set a new `made`, so the add-ons pick it up.
 
 ## 1. About the student
 Ask with `AskUserQuestion`, a few questions at a time:
@@ -60,7 +60,7 @@ The same yes as step 1c covers this (if they said no there, ask once before the 
    - **classes:** `studyHours` is when they can study, one line per day (`Mon 13:00-17:00`, several ranges per day allowed), worked out from the Class Schedule around their classes, job, practice and anything they told you; ask if you can't tell. `blockMinutes` and `maxPerDay` from how they like to study (default 60 and 3). `rules` only after `/classes` has run: grade weights from the syllabi that Canvas lacks, keyed by the assignment group's `id` in `raw/Canvas/canvas.json`: `{"<id>": {"weight": 20, "drop": 1}}`.
    - **markets:** tickers of public companies they target or follow, plus one or two sector funds for their fields (e.g. ITA for defense, XLV for health care, SMH for chips). Check each ticker exists. Only what they'd want to watch; no investment advice.
    - **anatomy:** `"<word in a folder or note path> => <area>"` lines for their own things the defaults miss: a club, team, job, research lab or hobby folder ("Rowing => Health & Fitness", "Robotics Club => Projects"). Areas: Classes, Concepts, Study Tools, Reading, Projects, Plans & Money, Daily Life, People, Health & Fitness, Hobbies, Other.
-   - Write only sections whose add-on they have or might add later; an empty list is fine.
+   - Always write all four sections, even for add-ons they haven't installed: an add-on downloaded later reads the file the first time it starts, so it arrives already set up. An empty list is fine where you found nothing.
 2. **Research their goals on the web** (WebSearch, or Firecrawl/Perplexity if connected). Search for companies, fields, programs and their school, never for the student or anyone else by name. No LinkedIn, no people-search or data-broker sites, no logging in.
    - **Target companies** (up to 10, from their resume, email and interests): a note each in `wiki/Career/Companies/<name>.md` (`type: company`): what it does, 3–5 recent news items with dates and links, its internship or entry programs and when applications usually open, where it hires, and any public tie to their school (alumni stories, recruiting events).
    - **Programs and deadlines** for their field and year: research programs (REUs, national labs, NASA), fellowships, scholarships, competitions and conferences, in `wiki/Career/Opportunities.md` (a table: name, who it's for, deadline, link, fit). Deadlines in the next 2 months also go in To Do with `📅` dates.

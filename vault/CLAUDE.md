@@ -93,6 +93,8 @@ If a connector's tools are missing, tell the student how to turn it on (see `/se
 
 **Bring in my chats and documents** (or "bring in my chats"): only if `install.json` has `"import_approved": true` or the student asks now. Run `python3 .claude/scripts/import_history.py .` (add `--no-docs` for chats only); it picks up new Claude Code and Codex chats and any Claude.ai or ChatGPT export zip in Downloads or `raw/Inbox`, and skips what's already in. Then read what's new and update the notes it touches (projects, resume, classes), as in `/setup` step 1c. Never copy secrets, health or money details out of chats.
 
+**Set up my add-ons** (or "tailor my add-ons", or after installing a new Bright add-on): do `/setup` step 1d: rewrite `raw/Profile/Add-ons.json` from what the vault knows now, with a new `made`, and refresh the company and program research. Each add-on picks it up within seconds.
+
 **Lint** (when asked): run `python3 .claude/scripts/vault_index.py --lint` and fix broken links and orphans.
 
 **Log format:** `## [YYYY-MM-DD] ingest | Title` (or `query`, `lint`, `change`, `create`). Newest last.
