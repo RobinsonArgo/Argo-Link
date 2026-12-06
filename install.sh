@@ -219,6 +219,8 @@ print "  your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, a
 print "  notes) from Documents, Desktop and Downloads. If you say yes, setup also reads your school email, Google"
 print "  Drive and Canvas once you connect them, and turns all of it into notes: your classes, schedule, projects,"
 print "  skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed."
+print "  Then it sets up your add-ons for you (Career profile, Classes study hours, Markets watch list, Anatomy areas)"
+print "  and looks up the companies, fields and programs you're aiming for. Searches name only those, never you."
 print "  (macOS may ask to let Terminal see those folders. Click OK.)\n"
 STUDY_VAULT_HOME="$H" python3 "$VAULT/.claude/scripts/import_history.py" "$VAULT" --scan
 ask "Bring all of this into your vault? [y/N]" "n" SV_IMPORT

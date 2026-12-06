@@ -205,7 +205,9 @@ Write-Host "`nArgo-Link can copy what's already on this computer into your vault
 Write-Host "  your past Claude Code and Codex chats, Claude.ai and ChatGPT exports, and documents (PDFs, Word, slides,"
 Write-Host "  notes) from Documents, Desktop, Downloads and OneDrive. If you say yes, setup also reads your school email,"
 Write-Host "  Google Drive and Canvas once you connect them, and turns all of it into notes: your classes, schedule,"
-Write-Host "  projects, skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed.`n"
+Write-Host "  projects, skills and resume. It only copies: nothing leaves this computer, and the originals aren't changed."
+Write-Host "  Then it sets up your add-ons for you (Career profile, Classes study hours, Markets watch list, Anatomy areas)"
+Write-Host "  and looks up the companies, fields and programs you're aiming for. Searches name only those, never you.`n"
 if ($env:SV_HOME) { $env:STUDY_VAULT_HOME = $UserHome }
 $Importer = Join-Path $Vault ".claude\scripts\import_history.py"
 & uv run --no-project --python 3.12 python $Importer $Vault --scan

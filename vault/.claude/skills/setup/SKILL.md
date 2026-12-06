@@ -38,9 +38,36 @@ Skipping any of these is fine; say which features won't work without it.
    - `About Me.md`: fill whatever the interview didn't (major, year, interests, goals, tools they use).
    - `wiki/Planning/Class Schedule.md` (a table per term: Class, Days, Time, Where, Instructor; plus an Exams table) and `wiki/Planning/Four-Year Plan.md` (a table per term: Course, Name, Units, Status, Counts for; plus a `## Requirements` checklist), from Canvas, syllabi, degree audits and email. Bright Classes reads both.
    - `wiki/Projects/<name>.md` for each thing they've built (apps, code, research, lab or class projects found in chats and documents): frontmatter `type: project`, `summary`, `skills` (list), `link`, `date`, then what it does and 2–3 resume bullets with real numbers where the sources have them.
-   - `wiki/Career/Career.md` (hub), `wiki/Career/Resume.md` (Education, Projects, Experience, Skills, only true facts, anything unsure marked "(check)"), and contact notes in `wiki/Career/Contacts` (`type: contact`, `company`, `role`, `how`, `last`) for recruiters, professors and mentors who wrote to them. Then tell them the values to put on Bright Career's Profile tab (degree, graduation year, kinds of work, skills, places, companies).
+   - `wiki/Career/Career.md` (hub), `wiki/Career/Resume.md` (Education, Projects, Experience, Skills, only true facts, anything unsure marked "(check)"), and contact notes in `wiki/Career/Contacts` (`type: contact`, `company`, `role`, `how`, `last`) for recruiters, professors and mentors who wrote to them. Step 1d fills Bright Career's profile from these.
    - Anything about a class (old notes, study guides, exams to come) goes to that class in step 2.
 6. **Keep it honest and private:** use only what the sources say; mark guesses. Chats with `automated: true` are scheduled jobs, so weigh the student's own chats first. Never copy passwords, keys, ID numbers or health or money details out of chats or email into notes. Chats about work a class bans AI for are history only: never use them to do that work. Add one `wiki/Log.md` entry listing what came in (counts) and which notes were written from it.
+
+## 1d. Set up their add-ons and research their goals
+The same yes as step 1c covers this (if they said no there, ask once before the research in part 2). Use only what steps 1 and 1c found; anything unsure stays out or is asked.
+
+1. **Write `raw/Profile/Add-ons.json`.** Each Bright add-on reads its own section when Obsidian starts or as soon as the file changes, applies it once and tells the student; their later edits stay. Running setup again with a newer `made` applies it again (lists are merged, not replaced).
+   ```json
+   {
+     "made": "2026-12-05T14:30",
+     "career": {"profile": {"school": "", "degree": "", "gradYear": "", "levels": ["internship"], "terms": ["Summer 2027"],
+                "roles": [], "skills": [], "locations": [], "remote": true, "avoid": [], "companies": []}},
+     "classes": {"studyHours": "Mon 13:00-17:00\nTue 19:00-22:00", "blockMinutes": 60, "maxPerDay": 3, "rules": {}},
+     "markets": {"watch": []},
+     "anatomy": {"areaRules": []}
+   }
+   ```
+   - **career:** from About Me, the resume and career email. `roles` are kinds of work in their words ("software", "physics research", "sports marketing"). `companies` use the job board form `greenhouse:<slug>`, `lever:<slug>` or `ashby:<slug>`: open the company's careers page to see which board it uses; leave a company out if you can't tell. Add `citizen` or `sponsorship` only if the student said so; never infer either.
+   - **classes:** `studyHours` is when they can study, one line per day (`Mon 13:00-17:00`, several ranges per day allowed), worked out from the Class Schedule around their classes, job, practice and anything they told you; ask if you can't tell. `blockMinutes` and `maxPerDay` from how they like to study (default 60 and 3). `rules` only after `/classes` has run: grade weights from the syllabi that Canvas lacks, keyed by the assignment group's `id` in `raw/Canvas/canvas.json`: `{"<id>": {"weight": 20, "drop": 1}}`.
+   - **markets:** tickers of public companies they target or follow, plus one or two sector funds for their fields (e.g. ITA for defense, XLV for health care, SMH for chips). Check each ticker exists. Only what they'd want to watch; no investment advice.
+   - **anatomy:** `"<word in a folder or note path> => <area>"` lines for their own things the defaults miss: a club, team, job, research lab or hobby folder ("Rowing => Health & Fitness", "Robotics Club => Projects"). Areas: Classes, Concepts, Study Tools, Reading, Projects, Plans & Money, Daily Life, People, Health & Fitness, Hobbies, Other.
+   - Write only sections whose add-on they have or might add later; an empty list is fine.
+2. **Research their goals on the web** (WebSearch, or Firecrawl/Perplexity if connected). Search for companies, fields, programs and their school, never for the student or anyone else by name. No LinkedIn, no people-search or data-broker sites, no logging in.
+   - **Target companies** (up to 10, from their resume, email and interests): a note each in `wiki/Career/Companies/<name>.md` (`type: company`): what it does, 3–5 recent news items with dates and links, its internship or entry programs and when applications usually open, where it hires, and any public tie to their school (alumni stories, recruiting events).
+   - **Programs and deadlines** for their field and year: research programs (REUs, national labs, NASA), fellowships, scholarships, competitions and conferences, in `wiki/Career/Opportunities.md` (a table: name, who it's for, deadline, link, fit). Deadlines in the next 2 months also go in To Do with `📅` dates.
+   - **At their school:** clubs, labs and teams that match their goals, added to `wiki/Career/Opportunities.md`.
+   - Every fact gets a link and the date you read it; mark anything older than a year. Link each note both ways with `wiki/Career/Career.md` and `About Me.md`.
+3. **Start the add-ons' own jobs** if they're installed: tell them Bright Career will search for openings with their new profile (or run `/career` for research programs the job boards miss); `/classes` already ran in step 1c.
+4. Tell the student in a few lines what each add-on got (profile filled, study hours, how many watch-list symbols, how many area rules) and how many company and program notes you wrote.
 
 ## 2. Their classes
 Look in `raw/Inbox` for syllabi (PDF, Word, images), and in `raw/Documents` if step 1c brought documents in. If there are none, ask the student to drop them in, or, if they use Canvas and Claude in Chrome is available and signed in, read each course's syllabus page and files from Canvas (never type a password). If a class has no syllabus anywhere, ask the student for the basics.

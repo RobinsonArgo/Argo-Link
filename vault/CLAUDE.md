@@ -14,6 +14,7 @@ This is a student's Argo-Link vault: Obsidian plus Claude Code, set up with the 
 | `raw/Chats` | The student's past AI chats (Claude Code, Codex, Claude.ai, ChatGPT), one note each, brought in with their permission | The importer adds; never edit |
 | `raw/Documents` | Copies of the student's own documents, brought in with their permission | The importer adds; never edit |
 | `raw/Canvas`, `raw/Career` | What Bright Classes and Bright Career read and found | The plugins and `/classes` |
+| `raw/Profile` | `Add-ons.json`: what setup learned, for the Bright add-ons to set themselves up | `/setup` writes it; bump `made` when it changes |
 | `raw/Attachments` | Assignment PDFs and images linked from notes | Add only |
 | `wiki/Courses` | One hub note per class, plus a folder per class for its topic notes and `Readings` | Claude, except "My notes" |
 | `wiki/Concepts` | One note per idea that shows up in more than one place | Claude |
