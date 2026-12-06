@@ -242,7 +242,7 @@ def convert(out):
         shutil.rmtree(out)
     shutil.copytree(KIT, out, ignore=lambda d, names: [n for n in names if n in LEAVE_OUT or n.endswith(".zip")])
     for rel in DROP:
-        (out / rel).unlink()
+        (out / rel).unlink(missing_ok=rel == "publish.sh")  # publish.sh is never in the GitHub copy
     for a, b in MOVE:
         (out / b).parent.mkdir(parents=True, exist_ok=True)
         shutil.move(out / a, out / b)
